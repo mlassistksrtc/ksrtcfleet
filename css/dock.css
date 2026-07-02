@@ -1,0 +1,467 @@
+/* ==================== DOCK POSITION STYLES ==================== */
+
+.dock-container {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Summary Cards */
+.dock-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #1e5631, #2c6e49);
+    border-radius: 20px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+}
+
+.summary-card h3 {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-bottom: 10px;
+}
+
+.summary-card .value {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.summary-card .unit {
+    font-size: 0.7rem;
+    opacity: 0.8;
+}
+
+/* Dock Layout */
+.dock-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.dock-section-group {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 16px;
+}
+
+.dock-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dock-section-title i {
+    color: #e67e22;
+}
+
+.dock-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+}
+
+/* Dock Cards */
+.dock-card {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #e2e8f0;
+}
+
+.dock-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.dock-card.available {
+    background: #f0fdf4;
+    border-left: 4px solid #22c55e;
+}
+
+.dock-card.occupied {
+    background: #fef9f0;
+    border-left: 4px solid #e67e22;
+}
+
+.dock-card .dock-number {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.dock-card .dock-name {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.dock-card .bus-info {
+    font-size: 0.7rem;
+    color: #e67e22;
+    margin-top: 6px;
+    font-weight: 600;
+}
+
+.dock-card .duration {
+    font-size: 0.6rem;
+    color: #94a3b8;
+    margin-top: 4px;
+}
+
+/* Docked Buses Table */
+.docked-buses-section {
+    margin-top: 24px;
+}
+
+.docked-buses-section h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.docked-buses-table {
+    overflow-x: auto;
+}
+
+.docked-buses-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.docked-buses-table th,
+.docked-buses-table td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.docked-buses-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.docked-buses-table tr:hover {
+    background: #fef9f0;
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.status-docked {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-departed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+/* Buttons */
+.btn-exit {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #e67e22;
+    font-size: 1rem;
+    padding: 5px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.btn-exit:hover {
+    background: #fef9f0;
+    color: #d35400;
+}
+
+.btn-outline {
+    background: white;
+    border: 1px solid #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.btn-outline:hover {
+    background: #f1f5f9;
+}
+
+.btn-primary {
+    background: #1e5631;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background: #0f3b22;
+}
+
+.btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.btn-sm {
+    padding: 5px 12px;
+    font-size: 0.7rem;
+}
+
+/* History Filters */
+.history-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.history-filters select {
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    background: white;
+}
+
+/* Modal Styles */
+.dock-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 16px;
+}
+
+.dock-modal .modal-card {
+    background: white;
+    max-width: 500px;
+    width: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    animation: slideIn 0.3s ease;
+}
+
+.dock-modal .modal-header {
+    background: linear-gradient(135deg, #1e5631, #2c6e49);
+    padding: 20px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dock-modal .modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.dock-modal .modal-content {
+    padding: 24px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.dock-modal .modal-footer {
+    padding: 16px 20px;
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Form Styles */
+.dock-form-group {
+    margin-bottom: 20px;
+}
+
+.dock-form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 6px;
+}
+
+.dock-form-group label i {
+    color: #e67e22;
+    width: 20px;
+}
+
+.dock-form-group input,
+.dock-form-group select,
+.dock-form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.dock-form-group input:focus,
+.dock-form-group select:focus,
+.dock-form-group textarea:focus {
+    outline: none;
+    border-color: #e67e22;
+    box-shadow: 0 0 0 2px rgba(230,126,34,0.1);
+}
+
+/* Search Results */
+.search-results-dropdown {
+    position: absolute;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 100;
+    width: calc(100% - 48px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.search-result-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid #e2e8f0;
+    transition: background 0.2s;
+}
+
+.search-result-item:hover {
+    background: #fef9f0;
+}
+
+.search-result-item strong {
+    color: #1e5631;
+}
+
+/* Bus Info Card */
+.bus-info-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.bus-info-card p {
+    margin: 5px 0;
+    font-size: 0.85rem;
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .dock-container {
+        padding: 16px;
+    }
+    
+    .dock-summary {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .dock-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .dock-grid {
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    }
+    
+    .docked-buses-table th,
+    .docked-buses-table td {
+        padding: 8px 6px;
+        font-size: 0.7rem;
+    }
+    
+    .dock-modal .modal-card {
+        width: 95%;
+    }
+}
+
+@media (max-width: 480px) {
+    .dock-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .summary-card .value {
+        font-size: 1.5rem;
+    }
+    
+    .dock-card .dock-number {
+        font-size: 0.8rem;
+    }
+    
+    .history-filters {
+        flex-direction: column;
+    }
+    
+    .dock-modal .modal-header h3 {
+        font-size: 1rem;
+    }
+}

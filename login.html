@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>KSRTC Fleet Management - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body.login-page {
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            position: relative;
+            background: url('background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            overflow-x: hidden;
+        }
+
+        /* Subtle pattern overlay with very low opacity */
+        body.login-page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBg 60s linear infinite;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        @keyframes moveBg {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-50%, -50%); }
+        }
+
+        /* Light gradient overlay for text readability */
+        body.login-page::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(26, 71, 42, 0.15) 0%, rgba(44, 110, 73, 0.15) 50%, rgba(230, 126, 34, 0.1) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-container {
+            width: 45%;
+            min-width: 380px;
+            max-width: 400px;
+            margin-right: 8%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-box {
+            width: 100%;
+            padding: 40px 35px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .login-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-header .logo {
+            font-size: 3.5rem;
+            color: #e67e22;
+            margin-bottom: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            color: #1a3e2f;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 1rem;
+            z-index: 1;
+            transition: 0.3s;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 2px solid #e2e8f0;
+            outline: none;
+            border-radius: 14px;
+            background: white;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230, 126, 34, 0.1);
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 48px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            pointer-events: none;
+            transition: 0.3s;
+            background: transparent;
+            padding: 0;
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: -8px;
+            left: 42px;
+            font-size: 11px;
+            color: #e67e22;
+            background: white;
+            padding: 0 6px;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #4b5563;
+        }
+
+        .options input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #e67e22;
+        }
+
+        .options a {
+            text-decoration: none;
+            color: #e67e22;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .options a:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1e5631, #2c6e49);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #0f3b22, #1e5631);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 86, 49, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn.loading {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .login-btn.loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #b91c1c;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .error-message.hide {
+            display: none;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.7rem;
+            color: #6b7280;
+        }
+
+        .forgot-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .forgot-modal.hide {
+            display: none;
+        }
+
+        .forgot-modal .modal-card {
+            background: white;
+            max-width: 400px;
+            width: 90%;
+            border-radius: 24px;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .forgot-modal .modal-header {
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            padding: 20px 24px;
+            color: white;
+        }
+
+        .forgot-modal .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .forgot-modal .modal-content {
+            padding: 24px;
+        }
+
+        .forgot-modal .modal-content p {
+            margin-bottom: 12px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .forgot-modal .modal-content i {
+            color: #e67e22;
+            width: 24px;
+        }
+
+        .forgot-modal .modal-footer {
+            padding: 16px 24px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn-primary {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #d35400;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ==================== RESPONSIVE STYLES ==================== */
+        
+        /* Tablet - 768px to 1199px */
+        @media (max-width: 1024px) and (min-width: 769px) {
+            .login-container {
+                width: 50%;
+                min-width: 350px;
+                margin-right: 5%;
+            }
+            
+            .login-box {
+                padding: 35px 30px;
+            }
+        }
+
+        /* Tablet Portrait and Small Desktop - 768px */
+        @media (max-width: 768px) {
+            body.login-page {
+                justify-content: center;
+                padding: 20px;
+                background-attachment: scroll; /* Better performance on mobile */
+            }
+            
+            .login-container {
+                width: 100%;
+                min-width: auto;
+                max-width: 450px;
+                margin-right: 0;
+            }
+            
+            .login-box {
+                padding: 35px 30px;
+            }
+            
+            .login-header h2 {
+                font-size: 1.6rem;
+            }
+            
+            .login-header .logo {
+                font-size: 3rem;
+            }
+        }
+
+        /* Mobile Landscape - 480px to 767px */
+        @media (max-width: 767px) and (min-width: 481px) {
+            .login-container {
+                max-width: 420px;
+            }
+            
+            .login-box {
+                padding: 30px 25px;
+            }
+            
+            .login-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .login-header .logo {
+                font-size: 2.8rem;
+            }
+        }
+
+        /* Mobile Portrait - 480px and below */
+        @media (max-width: 480px) {
+            body.login-page {
+                padding: 16px;
+                align-items: center;
+            }
+            
+            .login-container {
+                max-width: 100%;
+            }
+            
+            .login-box {
+                padding: 25px 20px;
+            }
+            
+            .login-header .logo {
+                font-size: 2.5rem;
+            }
+            
+            .login-header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .login-header p {
+                font-size: 0.75rem;
+            }
+            
+            .input-group input {
+                padding: 12px 16px 12px 44px;
+                font-size: 14px;
+            }
+            
+            .input-group i {
+                font-size: 0.9rem;
+                left: 14px;
+            }
+            
+            .options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .login-btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .login-footer {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* Small Mobile - 380px and below */
+        @media (max-width: 380px) {
+            .login-box {
+                padding: 20px 15px;
+            }
+            
+            .login-header .logo {
+                font-size: 2.2rem;
+            }
+            
+            .login-header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .input-group input {
+                padding: 10px 12px 10px 40px;
+                font-size: 13px;
+            }
+            
+            .input-group i {
+                left: 12px;
+            }
+            
+            .options label,
+            .options a {
+                font-size: 12px;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-width: 768px) and (orientation: landscape) {
+            body.login-page {
+                padding: 10px;
+                align-items: center;
+            }
+            
+            .login-container {
+                max-width: 400px;
+            }
+            
+            .login-box {
+                padding: 20px 25px;
+            }
+            
+            .login-header {
+                margin-bottom: 20px;
+            }
+            
+            .login-header .logo {
+                font-size: 2rem;
+                margin-bottom: 5px;
+            }
+            
+            .login-header h2 {
+                font-size: 1.2rem;
+                margin-bottom: 3px;
+            }
+            
+            .input-group {
+                margin-bottom: 15px;
+            }
+            
+            .options {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body class="login-page">
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-header">
+            <div class="logo">
+                <i class="fas fa-bus"></i>
+            </div>
+            <h2>KSRTC Fleet Manager</h2>
+            <p>Welcome back! Please login to your account</p>
+        </div>
+
+        <div id="errorMessage" class="error-message hide">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="errorText">Invalid username or password</span>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" id="username" placeholder=" " autocomplete="username" required>
+                <label>Username</label>
+            </div>
+
+            <div class="input-group">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="password" placeholder=" " autocomplete="current-password" required>
+                <label>Password</label>
+            </div>
+
+            <div class="options">
+                <label>
+                    <input type="checkbox" id="remember"> Remember me
+                </label>
+                <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>LOGIN</span>
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p>Kerala Road Transport Corporation • Fleet Management System</p>
+        </div>
+    </div>
+</div>
+
+<div id="forgotPasswordModal" class="forgot-modal hide">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> Reset Password</h3>
+        </div>
+        <div class="modal-content">
+            <p><i class="fas fa-info-circle"></i> Please contact the system administrator to reset your password.</p>
+            <p><i class="fas fa-envelope"></i> <strong>Email:</strong> mlassistksrtc@gmail.com</p>
+            <p><i class="fas fa-phone"></i> <strong>Phone:</strong> +91 9446220755</p>
+            <hr>
+            <p style="font-size: 0.8rem; color: #6b7280;">
+                <i class="fas fa-lock"></i> <strong>Default Login Credentials:</strong><br>
+                • Admin: admin / admin123<br>
+                • Supervisor: supervisor / super123<br>
+                • Operator: operator / oper123<br>
+                • Viewer: viewer / view123<br>
+                • Manager: manager / manager123
+            </p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" id="closeForgotModal">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Default users for initialization
+const DEFAULT_USERS = [
+    { id: 1, username: "admin", password: "admin123", fullName: "Administrator", email: "admin@keralartc.com", role: "admin", status: "active", createdDate: new Date().toLocaleString(), lastLogin: null },
+    { id: 2, username: "supervisor", password: "super123", fullName: "Supervisor User", email: "supervisor@keralartc.com", role: "supervisor", status: "active", createdDate: new Date().toLocaleString(), lastLogin: null },
+    { id: 3, username: "operator", password: "oper123", fullName: "Operator User", email: "operator@keralartc.com", role: "operator", status: "active", createdDate: new Date().toLocaleString(), lastLogin: null },
+    { id: 4, username: "viewer", password: "view123", fullName: "Viewer User", email: "viewer@keralartc.com", role: "viewer", status: "active", createdDate: new Date().toLocaleString(), lastLogin: null },
+    { id: 5, username: "manager", password: "manager123", fullName: "Manager User", email: "manager@keralartc.com", role: "supervisor", status: "active", createdDate: new Date().toLocaleString(), lastLogin: null }
+];
+
+// Initialize user storage
+function initializeUserStorage() {
+    let users = localStorage.getItem("rtcFleetUsers");
+    
+    if (!users) {
+        console.log("No users found, creating default users...");
+        localStorage.setItem("rtcFleetUsers", JSON.stringify(DEFAULT_USERS));
+        return DEFAULT_USERS;
+    }
+    
+    try {
+        let parsedUsers = JSON.parse(users);
+        if (!Array.isArray(parsedUsers) || parsedUsers.length === 0) {
+            localStorage.setItem("rtcFleetUsers", JSON.stringify(DEFAULT_USERS));
+            return DEFAULT_USERS;
+        }
+        
+        // Ensure admin exists
+        const adminExists = parsedUsers.some(u => u.username === "admin");
+        if (!adminExists) {
+            parsedUsers.unshift(DEFAULT_USERS[0]);
+        }
+        
+        // Ensure manager exists
+        const managerExists = parsedUsers.some(u => u.username === "manager");
+        if (!managerExists) {
+            parsedUsers.push(DEFAULT_USERS[4]);
+        }
+        
+        // Ensure all users have proper status
+        parsedUsers.forEach(user => {
+            if (user.role === "admin" && user.status !== "active") {
+                user.status = "active";
+            }
+        });
+        
+        localStorage.setItem("rtcFleetUsers", JSON.stringify(parsedUsers));
+        return parsedUsers;
+    } catch(e) {
+        localStorage.setItem("rtcFleetUsers", JSON.stringify(DEFAULT_USERS));
+        return DEFAULT_USERS;
+    }
+}
+
+function getUsers() {
+    const stored = localStorage.getItem("rtcFleetUsers");
+    if (stored) {
+        try {
+            return JSON.parse(stored);
+        } catch(e) {
+            return DEFAULT_USERS;
+        }
+    }
+    return DEFAULT_USERS;
+}
+
+function saveUsers(users) {
+    localStorage.setItem("rtcFleetUsers", JSON.stringify(users));
+}
+
+function addActivityLog(userId, username, action, details) {
+    try {
+        let activityLog = [];
+        const storedLog = localStorage.getItem("keralaRtcActivityLog");
+        if (storedLog) {
+            try {
+                activityLog = JSON.parse(storedLog);
+            } catch(e) {}
+        }
+        
+        activityLog.unshift({
+            id: Date.now(),
+            timestamp: new Date().toLocaleString(),
+            action: action,
+            details: details,
+            user: username,
+            userId: userId
+        });
+        
+        if (activityLog.length > 1000) activityLog = activityLog.slice(0, 1000);
+        localStorage.setItem("keralaRtcActivityLog", JSON.stringify(activityLog));
+    } catch(e) {
+        console.error("Error adding activity log:", e);
+    }
+}
+
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember').checked;
+    const errorDiv = document.getElementById('errorMessage');
+    const errorText = document.getElementById('errorText');
+    const loginBtn = document.getElementById('loginBtn');
+    
+    if (!username || !password) {
+        errorText.textContent = "Please enter both username and password";
+        errorDiv.classList.remove('hide');
+        return;
+    }
+    
+    loginBtn.classList.add('loading');
+    const originalBtnText = loginBtn.innerHTML;
+    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> LOGGING IN...';
+    
+    setTimeout(() => {
+        initializeUserStorage();
+        const users = getUsers();
+        
+        const foundUser = users.find(u => 
+            u.username.toLowerCase() === username.toLowerCase() && 
+            u.password === password
+        );
+        
+        if (foundUser) {
+            if (foundUser.status !== "active") {
+                errorText.textContent = "Your account is inactive. Please contact administrator.";
+                errorDiv.classList.remove('hide');
+                loginBtn.classList.remove('loading');
+                loginBtn.innerHTML = originalBtnText;
+                return;
+            }
+            
+            foundUser.lastLogin = new Date().toLocaleString();
+            saveUsers(users);
+            
+            const sessionUser = {
+                id: foundUser.id,
+                username: foundUser.username,
+                role: foundUser.role,
+                fullName: foundUser.fullName,
+                email: foundUser.email
+            };
+            localStorage.setItem("rtcCurrentUser", JSON.stringify(sessionUser));
+            
+            if (remember) {
+                localStorage.setItem("ksrtc_remembered_user", username);
+            } else {
+                localStorage.removeItem("ksrtc_remembered_user");
+            }
+            
+            addActivityLog(foundUser.id, foundUser.username, "LOGIN", 
+                `User ${foundUser.username} (${foundUser.role}) logged in successfully`);
+            
+            console.log("Login successful, redirecting to home page...");
+            window.location.href = "home.html";
+        } else {
+            errorText.textContent = "Invalid username or password. Please try again.";
+            errorDiv.classList.remove('hide');
+            document.getElementById('password').value = "";
+            document.getElementById('password').focus();
+            loginBtn.classList.remove('loading');
+            loginBtn.innerHTML = originalBtnText;
+            
+            addActivityLog(0, username, "LOGIN_FAILED", `Failed login attempt for username: ${username}`);
+            
+            setTimeout(() => {
+                errorDiv.classList.add('hide');
+            }, 3000);
+        }
+    }, 500);
+});
+
+// Forgot password modal
+const forgotLink = document.getElementById('forgotPasswordLink');
+const forgotModal = document.getElementById('forgotPasswordModal');
+const closeForgotModal = document.getElementById('closeForgotModal');
+
+if (forgotLink) {
+    forgotLink.onclick = function(e) {
+        e.preventDefault();
+        forgotModal.classList.remove('hide');
+    };
+}
+
+if (closeForgotModal) {
+    closeForgotModal.onclick = function() {
+        forgotModal.classList.add('hide');
+    };
+}
+
+if (forgotModal) {
+    forgotModal.onclick = function(e) {
+        if (e.target === forgotModal) {
+            forgotModal.classList.add('hide');
+        }
+    };
+}
+
+// Load saved username
+const savedUser = localStorage.getItem("ksrtc_remembered_user");
+if (savedUser) {
+    document.getElementById('username').value = savedUser;
+    document.getElementById('remember').checked = true;
+}
+
+// Clear any existing session on login page
+localStorage.removeItem("rtcCurrentUser");
+
+// Clear error when typing
+document.getElementById('username').addEventListener('input', function() {
+    document.getElementById('errorMessage').classList.add('hide');
+});
+document.getElementById('password').addEventListener('input', function() {
+    document.getElementById('errorMessage').classList.add('hide');
+});
+
+// Enter key support
+document.getElementById('password').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+    }
+});
+
+// Initialize users on page load
+initializeUserStorage();
+console.log("Login page loaded - Default users available: admin, supervisor, operator, viewer, manager");
+console.log("Manager login: manager / manager123 (Supervisor role)");
+</script>
+</body>
+</html>

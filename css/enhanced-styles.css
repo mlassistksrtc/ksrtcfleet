@@ -1,0 +1,119 @@
+/* ==================== ENHANCED FEATURES STYLES ==================== */
+
+/* Progress Bar Animation */
+.progress-bar {
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e67e22, #f39c12);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+/* Notification Panel */
+#notificationPanel {
+    animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Dark Mode Support */
+body.dark-mode #depotPerformanceList div,
+body.dark-mode #fleetHealthStats div {
+    background: #0f172a !important;
+}
+
+body.dark-mode #notificationPanel {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+body.dark-mode #notificationPanel div {
+    border-color: #334155;
+}
+
+/* Modal Animation */
+.modal {
+    transition: opacity 0.3s ease;
+}
+
+.modal-card {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #notificationPanel {
+        width: calc(100% - 20px);
+        right: 10px;
+        left: 10px;
+    }
+    
+    .modal-card {
+        width: 95%;
+    }
+}
+
+/* Toast Notification */
+.toast-notification {
+    animation: slideInRight 0.3s ease;
+}
+
+/* Widget Cards */
+#depotPerformanceWidget .analytics-card,
+#fleetHealthWidget .analytics-card {
+    transition: transform 0.2s;
+}
+
+#depotPerformanceWidget .analytics-card:hover,
+#fleetHealthWidget .analytics-card:hover {
+    transform: translateY(-3px);
+}
+
+/* Health Indicator */
+#healthIndicator {
+    transition: all 0.3s ease;
+}
+
+/* Notification Bell */
+#notificationBell {
+    transition: transform 0.2s;
+}
+
+#notificationBell:hover {
+    transform: scale(1.1);
+}
+
+/* Badge Animation */
+#notifBadge {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}

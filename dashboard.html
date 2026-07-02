@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard Content</title>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Layout Loader (Self-contained - no external files needed) -->
+<script src="js/layout.js"></script>
+    
+    <style>
+        /* Dashboard specific styles */
+        .dashboard-container {
+            background: transparent;
+            min-height: 500px;
+        }
+        
+        .kpi-section {
+            margin-bottom: 32px;
+        }
+        
+        .section-subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-subtitle i {
+            color: #e67e22;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 20px;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border-left: 4px solid #e67e22;
+        }
+        
+        .kpi-card.clickable:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            background: #fef9e0;
+        }
+        
+        .kpi-card h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e3c2c;
+            margin: 10px 0;
+        }
+        
+        .kpi-sub {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+        
+        .info-icon {
+            color: #e67e22;
+            font-size: 0.7rem;
+            margin-left: 5px;
+            cursor: help;
+        }
+        
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        
+        .age-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .age-badge {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            color: white;
+            border-radius: 16px;
+            padding: 14px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 90px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .age-badge:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+        }
+        
+        .age-badge .age-count {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        
+        .age-badge .age-range {
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+        
+        .heatmap-tiles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .heatmap-tile {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+        
+        .heatmap-tile:hover {
+            transform: scale(1.02);
+            background: #fef9f0;
+        }
+        
+        .heatmap-tile.active {
+            background: #1e3c2c;
+            color: white;
+            border-color: #1e3c2c;
+        }
+        
+        .heatmap-container {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .heatmap-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1e293b;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .heatmap-title i {
+            color: #e67e22;
+        }
+        
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .heatmap-card {
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        
+        .heatmap-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .heat-intense { background: #dc2626; color: white; }
+        .heat-high { background: #f97316; color: white; }
+        .heat-medium { background: #eab308; color: #1e293b; }
+        .heat-low { background: #84cc16; color: #1e293b; }
+        .heat-very-low { background: #a3e635; color: #1e293b; }
+        .heat-minimal { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+        
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        
+        .legend-title {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+        
+        .legend-colors {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+        }
+        
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-modal.hide {
+            display: none;
+        }
+        
+        .modal-card {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e3c2c;
+            color: white;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .modal-content {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+        }
+        
+        .detail-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .detail-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .detail-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-list .item-name {
+            font-weight: 600;
+            color: #334155;
+        }
+        
+        .detail-list .item-count {
+            color: #e67e22;
+            font-weight: 700;
+        }
+        
+        .loading-placeholder {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+        
+        .info-message {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #1e40af;
+            font-size: 0.8rem;
+        }
+        
+        body.dark-mode .kpi-card {
+            background: #1e293b;
+        }
+        
+        body.dark-mode .kpi-value {
+            color: #e2e8f0;
+        }
+        
+        body.dark-mode .age-badge {
+            background: linear-gradient(135deg, #0f766e, #0d5d56);
+        }
+        
+        body.dark-mode .heatmap-tile {
+            background: #1e293b;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+        
+        body.dark-mode .heatmap-tile.active {
+            background: #e67e22;
+            color: white;
+        }
+        
+        body.dark-mode .heat-minimal {
+            background: #334155;
+            color: #cbd5e1;
+        }
+        
+        body.dark-mode .heatmap-container {
+            background: #1e293b;
+        }
+        
+        body.dark-mode .heatmap-title {
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        
+        body.dark-mode .info-message {
+            background: #1e3a8a;
+            color: #93c5fd;
+        }
+        
+        @media (max-width: 768px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .kpi-value {
+                font-size: 1.3rem;
+            }
+            .age-badge {
+                min-width: 65px;
+                padding: 8px 12px;
+            }
+            .age-badge .age-count {
+                font-size: 1rem;
+            }
+            .heatmap-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Role-based Dashboard Message -->
+        <div id="roleDashboardMsg" class="info-message" style="display: none;"></div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-section">
+            <h2 class="section-subtitle"><i class="fas fa-chart-line"></i> Key Performance Indicators</h2>
+            <div class="kpi-grid">
+                <div class="kpi-card clickable" data-kpi="totalFleet">
+                    <h3>Total Fleet <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Total number of buses in your accessible fleet"></i></h3>
+                    <div class="kpi-value" id="totalFleet">0</div>
+                    <div class="kpi-sub">accessible buses</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="makeType">
+                    <h3>Make & Type <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Different bus manufacturers and models"></i></h3>
+                    <div class="kpi-value" id="makeTypeCount">0</div>
+                    <div class="kpi-sub">different types</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="busClass">
+                    <h3>Bus Classes <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Service categories like Ordinary, Deluxe, Swift"></i></h3>
+                    <div class="kpi-value" id="classCount">0</div>
+                    <div class="kpi-sub">service categories</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="classDetail">
+                    <h3>Class Detail <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Detailed classification of bus types"></i></h3>
+                    <div class="kpi-value" id="classDetailCount">0</div>
+                    <div class="kpi-sub">detailed classifications</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="district">
+                    <h3>Districts <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Operational districts"></i></h3>
+                    <div class="kpi-value" id="districtCount">0</div>
+                    <div class="kpi-sub">operational areas</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="depots">
+                    <h3>Depots <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Operational bases"></i></h3>
+                    <div class="kpi-value" id="depotCount">0</div>
+                    <div class="kpi-sub">accessible depots</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="workshops">
+                    <h3>Workshops <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Maintenance centers"></i></h3>
+                    <div class="kpi-value" id="workshopCount">0</div>
+                    <div class="kpi-sub">accessible workshops</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="swiftBuses">
+                    <h3>Swift Buses <i class="fas fa-info-circle info-icon tooltip" data-tooltip="All Swift series buses with variant-wise count"></i></h3>
+                    <div class="kpi-value" id="swiftCount">0</div>
+                    <div class="kpi-sub">total Swift series</div>
+                </div>
+                <div class="kpi-card clickable" data-kpi="swiftElectricBuses">
+                    <h3>Swift Electric Buses <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Swift electric buses with variant-wise count"></i></h3>
+                    <div class="kpi-value" id="swiftElectricCount">0</div>
+                    <div class="kpi-sub">Swift EV fleet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Age Distribution Section -->
+        <div class="kpi-section">
+            <h2 class="section-subtitle clickable-age" id="ageSectionTitle">
+                <i class="fas fa-calendar-alt"></i> Age Distribution (Years) 
+                <i class="fas fa-info-circle info-icon tooltip" data-tooltip="Bus age calculated from registration date. Click on any tile for details."></i>
+            </h2>
+            <div class="age-grid" id="ageGrid"></div>
+        </div>
+
+        <!-- Heatmap TILES -->
+        <div class="heatmap-tiles">
+            <div class="heatmap-tile active" data-heatmap="district"><i class="fas fa-map-marker-alt"></i><span>By District</span></div>
+            <div class="heatmap-tile" data-heatmap="depot"><i class="fas fa-building"></i><span>By Depot</span></div>
+            <div class="heatmap-tile" data-heatmap="workshop"><i class="fas fa-tools"></i><span>By Workshop</span></div>
+            <div class="heatmap-tile" data-heatmap="makeType"><i class="fas fa-industry"></i><span>By Make & Type</span></div>
+            <div class="heatmap-tile" data-heatmap="busClass"><i class="fas fa-tag"></i><span>By Bus Class</span></div>
+            <div class="heatmap-tile" data-heatmap="classDetail"><i class="fas fa-info-circle"></i><span>By Class Detail</span></div>
+        </div>
+
+        <!-- Heatmap Container -->
+        <div class="heatmap-container">
+            <div class="heatmap-title"><i class="fas fa-fire"></i><span>Bus Distribution Heatmap</span></div>
+            <div id="heatmapGrid" class="heatmap-grid"><div class="loading-placeholder"><i class="fas fa-chart-line"></i><p>Loading heatmap data...</p></div></div>
+            <div class="heatmap-legend">
+                <span class="legend-title"><i class="fas fa-chart-line"></i> Density Scale:</span>
+                <div class="legend-colors">
+                    <div class="legend-item"><div class="legend-color" style="background: #dc2626;"></div><span>80%+ (Very High)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #f97316;"></div><span>60-80% (High)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #eab308;"></div><span>40-60% (Medium)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #84cc16;"></div><span>20-40% (Low)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #a3e635;"></div><span>5-20% (Very Low)</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background: #f1f5f9; border: 1px solid #cbd5e1;"></div><span>&lt;5% (Minimal)</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="detailModal" class="login-modal hide">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle"></h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-content" id="modalContent"></div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="closeModalFooterBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    
+    <script>
+    // ==================== DASHBOARD SCRIPT ====================
+    
+    function parseRegistrationDate(dateValue) {
+        if (!dateValue) return null;
+        try {
+            if (typeof dateValue === 'number' && dateValue > 25569 && dateValue < 50000) {
+                var excelEpoch = new Date(1899, 11, 30);
+                var date = new Date(excelEpoch.getTime() + dateValue * 86400000);
+                if (!isNaN(date.getTime()) && date.getFullYear() > 1900) return date;
+            }
+            if (typeof dateValue === 'string') {
+                var cleanDate = dateValue.split(' ')[0];
+                if (cleanDate.match(/^\d{1,2}\/\d{1,2}\/\d{4}$/)) {
+                    var parts = cleanDate.split('/');
+                    var date = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                    if (!isNaN(date.getTime()) && date.getFullYear() > 1900) return date;
+                }
+                if (cleanDate.match(/^\d{4}-\d{1,2}-\d{1,2}$/)) {
+                    var parts = cleanDate.split('-');
+                    var date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                    if (!isNaN(date.getTime()) && date.getFullYear() > 1900) return date;
+                }
+            }
+            var d = new Date(dateValue);
+            if (!isNaN(d.getTime()) && d.getFullYear() > 1900 && d.getFullYear() < 2100) return d;
+            return null;
+        } catch(e) { 
+            return null; 
+        }
+    }
+    
+    function calculateDashboardAge(registrationDate) {
+        if (!registrationDate) return null;
+        try {
+            var birthDate = parseRegistrationDate(registrationDate);
+            if (!birthDate) return null;
+            var today = new Date();
+            var age = (today - birthDate) / (1000 * 60 * 60 * 24 * 365.25);
+            return age > 0 ? age : 0;
+        } catch(e) { 
+            return null; 
+        }
+    }
+    
+    function escapeHtmlForDashboard(text) {
+        if (!text) return "";
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    var currentFleetData = [];
+    var currentUserRole = null;
+    var currentUsername = null;
+    
+    var DASHBOARD_WORKSHOP_MAPPING = {
+        "CWS": "Central Works", "cws": "Central Works",
+        "RWM": "Regional Workshop Mavelikkara", "rwm": "Regional Workshop Mavelikkara",
+        "RWA": "Regional Workshop Aluva", "rwa": "Regional Workshop Aluva",
+        "RWE": "Regional Workshop Edappal", "rwe": "Regional Workshop Edappal",
+        "RWK": "Regional Workshop Kozhikkode", "rwk": "Regional Workshop Kozhikkode"
+    };
+    
+    function getDashboardFleetData() {
+        if (window.fleetData && window.fleetData.length > 0) return window.fleetData;
+        var stored = localStorage.getItem("keralaRtcFleetData");
+        if (stored) {
+            try { 
+                return JSON.parse(stored); 
+            } catch(e) { 
+                console.error(e); 
+            }
+        }
+        return [];
+    }
+    
+    function getRoleFilteredBuses(fleetData) {
+        if (!fleetData || fleetData.length === 0) return [];
+        var user = JSON.parse(localStorage.getItem("rtcCurrentUser") || "{}");
+        var role = user.role;
+        var username = user.username;
+        currentUserRole = role;
+        currentUsername = username;
+        if (role === 'admin' || role === 'supervisor') return fleetData;
+        if (role === 'workshopincharge') {
+            var userWorkshop = DASHBOARD_WORKSHOP_MAPPING[username] || DASHBOARD_WORKSHOP_MAPPING[username.toUpperCase()] || username;
+            return fleetData.filter(function(bus) { return bus.workshop === userWorkshop; });
+        }
+        if (role === 'operator') return fleetData.filter(function(bus) { return bus.depot === username; });
+        return fleetData;
+    }
+    
+    function showModal(title, content) {
+        var modal = document.getElementById('detailModal');
+        var modalTitle = document.getElementById('modalTitle');
+        var modalContent = document.getElementById('modalContent');
+        if (modalTitle) modalTitle.innerHTML = title;
+        if (modalContent) modalContent.innerHTML = content;
+        if (modal) modal.classList.remove('hide');
+    }
+    
+    function closeModal() {
+        var modal = document.getElementById('detailModal');
+        if (modal) modal.classList.add('hide');
+    }
+    
+    function showKPIDetails(kpiType) {
+        var title = "", content = "";
+        switch(kpiType) {
+            case 'totalFleet':
+                title = "Total Fleet Details";
+                content = "<div><strong>Total accessible buses: " + currentFleetData.length + "</strong></div>";
+                break;
+            case 'makeType':
+                var makeMap = new Map();
+                currentFleetData.forEach(function(bus) { 
+                    if (bus.makeType && bus.makeType !== "Unknown" && bus.makeType !== "N/A") {
+                        makeMap.set(bus.makeType, (makeMap.get(bus.makeType) || 0) + 1); 
+                    }
+                });
+                var sortedMakes = Array.from(makeMap.entries()).sort(function(a,b) { return b[1] - a[1]; });
+                title = "Make & Type Distribution";
+                content = "<ul class='detail-list'>" + sortedMakes.map(function(m) { 
+                    return "<li><span class='item-name'>" + escapeHtmlForDashboard(m[0]) + "</span><span class='item-count'>" + m[1] + " buses</span></li>"; 
+                }).join('') + "</ul>";
+                break;
+            case 'busClass':
+                var classMap = new Map();
+                currentFleetData.forEach(function(bus) { 
+                    if (bus.busClass && bus.busClass !== "Unknown") {
+                        classMap.set(bus.busClass, (classMap.get(bus.busClass) || 0) + 1); 
+                    }
+                });
+                var sortedClasses = Array.from(classMap.entries()).sort(function(a,b) { return b[1] - a[1]; });
+                title = "Bus Classes Distribution";
+                content = "<ul class='detail-list'>" + sortedClasses.map(function(c) { 
+                    return "<li><span class='item-name'>" + escapeHtmlForDashboard(c[0]) + "</span><span class='item-count'>" + c[1] + " buses</span></li>"; 
+                }).join('') + "</ul>";
+                break;
+            case 'depots':
+                var depotMap = new Map();
+                currentFleetData.forEach(function(bus) { 
+                    if (bus.depot && bus.depot !== "Unknown") {
+                        depotMap.set(bus.depot, (depotMap.get(bus.depot) || 0) + 1); 
+                    }
+                });
+                var sortedDepots = Array.from(depotMap.entries()).sort(function(a,b) { return b[1] - a[1]; });
+                title = "Depot Distribution";
+                content = "<ul class='detail-list'>" + sortedDepots.map(function(d) { 
+                    return "<li><span class='item-name'>" + escapeHtmlForDashboard(d[0]) + "</span><span class='item-count'>" + d[1] + " buses</span></li>"; 
+                }).join('') + "</ul>";
+                break;
+            default:
+                title = "Details";
+                content = "<p>Click on Fleet Manager for more information</p>";
+        }
+        showModal(title, content);
+    }
+    
+    function showAgeRangeDetails(ageRange, count) {
+        var minAge = 0, maxAge = 0;
+        var rangeMap = { "0-1":[0,1], "1-2":[1,2], "2-3":[2,3], "3-4":[3,4], "4-5":[4,5], "5-6":[5,6], "6-7":[6,7], "7-8":[7,8], "8-9":[8,9], "9-10":[9,10], "10-11":[10,11], "11-12":[11,12], "12-13":[12,13], "13-14":[13,14], "14-15":[14,15], "15+":[15,999] };
+        if (rangeMap[ageRange]) { minAge = rangeMap[ageRange][0]; maxAge = rangeMap[ageRange][1]; }
+        var busesInRange = currentFleetData.filter(function(bus) {
+            var age = calculateDashboardAge(bus.registrationDate);
+            return age !== null && age >= minAge && age < maxAge;
+        });
+        var busListHtml = busesInRange.map(function(bus) {
+            return "<li><span class='item-name'>" + escapeHtmlForDashboard(bus.busNo || 'N/A') + "</span><span class='item-count'>" + escapeHtmlForDashboard(bus.makeType || 'N/A') + " | " + escapeHtmlForDashboard(bus.depot || 'N/A') + "</span></li>";
+        }).join('');
+        showModal("Age Distribution: " + ageRange + " years", "<div><strong>Total Buses: " + count + "</strong></div>" + (busesInRange.length > 0 ? "<ul class='detail-list'>" + busListHtml + "</ul>" : "<p>No buses in this age range</p>"));
+    }
+    
+    function showHeatmapDetails(category, count, percent) {
+        showModal("Heatmap Details: " + category, "<div><strong>Category:</strong> " + escapeHtmlForDashboard(category) + "<br><strong>Count:</strong> " + count + " buses<br><strong>Percentage:</strong> " + percent + "% of total fleet</div>");
+    }
+    
+    function updateDashboardKPIs(fleet) {
+        document.getElementById("totalFleet").innerText = fleet.length;
+        var makeTypes = new Set(), classes = new Set(), classDetails = new Set(), districts = new Set(), depots = new Set(), workshops = new Set();
+        fleet.forEach(function(bus) {
+            if (bus.makeType && bus.makeType !== "Unknown" && bus.makeType !== "N/A") makeTypes.add(bus.makeType);
+            if (bus.busClass && bus.busClass !== "Unknown") classes.add(bus.busClass);
+            if (bus.classDetail && bus.classDetail !== "Unknown") classDetails.add(bus.classDetail);
+            if (bus.district && bus.district !== "Unknown") districts.add(bus.district);
+            if (bus.depot && bus.depot !== "Unknown") depots.add(bus.depot);
+            if (bus.workshop && bus.workshop !== "Unknown") workshops.add(bus.workshop);
+        });
+        document.getElementById("makeTypeCount").innerText = makeTypes.size;
+        document.getElementById("classCount").innerText = classes.size;
+        document.getElementById("classDetailCount").innerText = classDetails.size;
+        document.getElementById("districtCount").innerText = districts.size;
+        document.getElementById("depotCount").innerText = depots.size;
+        document.getElementById("workshopCount").innerText = workshops.size;
+        var swiftCount = fleet.filter(function(b) { return String(b.busClass || '').toUpperCase().startsWith('SWIFT'); }).length;
+        var swiftElectricCount = fleet.filter(function(b) { return String(b.busClass || '').toUpperCase().includes('SWIFT - EV'); }).length;
+        var swiftElem = document.getElementById("swiftCount");
+        var swiftElectricElem = document.getElementById("swiftElectricCount");
+        if (swiftElem) swiftElem.innerText = swiftCount;
+        if (swiftElectricElem) swiftElectricElem.innerText = swiftElectricCount;
+    }
+    
+    function updateAgeDistribution(fleet) {
+        var ageBuckets = { "0-1":0, "1-2":0, "2-3":0, "3-4":0, "4-5":0, "5-6":0, "6-7":0, "7-8":0, "8-9":0, "9-10":0, "10-11":0, "11-12":0, "12-13":0, "13-14":0, "14-15":0, "15+":0 };
+        fleet.forEach(function(bus) {
+            var age = calculateDashboardAge(bus.registrationDate);
+            if (age !== null && !isNaN(age) && age >= 0) {
+                if (age < 1) ageBuckets["0-1"]++;
+                else if (age < 2) ageBuckets["1-2"]++;
+                else if (age < 3) ageBuckets["2-3"]++;
+                else if (age < 4) ageBuckets["3-4"]++;
+                else if (age < 5) ageBuckets["4-5"]++;
+                else if (age < 6) ageBuckets["5-6"]++;
+                else if (age < 7) ageBuckets["6-7"]++;
+                else if (age < 8) ageBuckets["7-8"]++;
+                else if (age < 9) ageBuckets["8-9"]++;
+                else if (age < 10) ageBuckets["9-10"]++;
+                else if (age < 11) ageBuckets["10-11"]++;
+                else if (age < 12) ageBuckets["11-12"]++;
+                else if (age < 13) ageBuckets["12-13"]++;
+                else if (age < 14) ageBuckets["13-14"]++;
+                else if (age < 15) ageBuckets["14-15"]++;
+                else ageBuckets["15+"]++;
+            }
+        });
+        var ageHtml = Object.entries(ageBuckets).map(function(a) { 
+            return "<div class='age-badge' onclick='showAgeRangeDetails(\"" + a[0] + "\", " + a[1] + ")'><div class='age-count'>" + a[1] + "</div><div class='age-range'>" + a[0] + " yrs</div></div>"; 
+        }).join('');
+        var ageGrid = document.getElementById("ageGrid");
+        if (ageGrid) ageGrid.innerHTML = ageHtml;
+    }
+    
+    function updateHeatmap(fleet, heatmapType) {
+        if (!fleet || fleet.length === 0) {
+            document.getElementById("heatmapGrid").innerHTML = "<div class='loading-placeholder'><i class='fas fa-chart-line'></i><p>No data available</p></div>";
+            return;
+        }
+        var map = new Map();
+        fleet.forEach(function(bus) { 
+            var key = bus[heatmapType] || "Unknown"; 
+            if (key && key !== "Unknown" && key !== "" && key !== "N/A") {
+                map.set(key, (map.get(key) || 0) + 1); 
+            }
+        });
+        var sorted = Array.from(map.entries()).sort(function(a,b) { return b[1] - a[1]; });
+        var total = fleet.length;
+        var gridHtml = '';
+        sorted.forEach(function(item) {
+            var name = item[0], count = item[1];
+            var percent = (count / total) * 100;
+            var colorClass = 'heat-minimal';
+            if (percent >= 80) colorClass = 'heat-intense';
+            else if (percent >= 60) colorClass = 'heat-high';
+            else if (percent >= 40) colorClass = 'heat-medium';
+            else if (percent >= 20) colorClass = 'heat-low';
+            else if (percent >= 5) colorClass = 'heat-very-low';
+            gridHtml += "<div class='heatmap-card " + colorClass + "' onclick='showHeatmapDetails(\"" + escapeHtmlForDashboard(name) + "\", " + count + ", " + percent.toFixed(1) + ")'><div>" + escapeHtmlForDashboard(name) + "</div><div><strong>" + count + "</strong> (" + percent.toFixed(1) + "%)</div></div>";
+        });
+        document.getElementById("heatmapGrid").innerHTML = gridHtml || "<div class='loading-placeholder'><i class='fas fa-chart-line'></i><p>No data available for this category</p></div>";
+    }
+    
+    function renderDashboard() {
+        var allFleetData = getDashboardFleetData();
+        var filteredFleet = getRoleFilteredBuses(allFleetData);
+        currentFleetData = filteredFleet;
+        var roleMsgDiv = document.getElementById("roleDashboardMsg");
+        if (roleMsgDiv) {
+            if (currentUserRole === 'operator') {
+                roleMsgDiv.innerHTML = "<i class='fas fa-info-circle'></i> You are viewing data for depot: <strong>" + (currentUsername || 'N/A') + "</strong>. Only buses belonging to this depot are shown.";
+                roleMsgDiv.style.display = "block";
+            } else if (currentUserRole === 'workshopincharge') {
+                var workshopName = DASHBOARD_WORKSHOP_MAPPING[currentUsername] || currentUsername || 'N/A';
+                roleMsgDiv.innerHTML = "<i class='fas fa-info-circle'></i> You are viewing data for workshop: <strong>" + workshopName + "</strong>. Only buses under this workshop are shown.";
+                roleMsgDiv.style.display = "block";
+            } else { 
+                roleMsgDiv.style.display = "none"; 
+            }
+        }
+        updateDashboardKPIs(filteredFleet);
+        updateAgeDistribution(filteredFleet);
+        updateHeatmap(filteredFleet, window.currentHeatmapType || 'district');
+    }
+    
+    function setupHeatmapTiles() {
+        var heatmapTiles = document.querySelectorAll('.heatmap-tile');
+        heatmapTiles.forEach(function(tile) {
+            tile.addEventListener('click', function() {
+                var heatmapType = this.getAttribute('data-heatmap');
+                heatmapTiles.forEach(function(t) { t.classList.remove('active'); });
+                this.classList.add('active');
+                window.currentHeatmapType = heatmapType;
+                updateHeatmap(currentFleetData, heatmapType);
+            });
+        });
+    }
+    
+    function setupKPIClicks() {
+        document.querySelectorAll('.kpi-card.clickable').forEach(function(card) {
+            card.addEventListener('click', function(e) { 
+                e.stopPropagation(); 
+                showKPIDetails(this.getAttribute('data-kpi')); 
+            });
+        });
+    }
+    
+    // Make functions globally available
+    window.showAgeRangeDetails = showAgeRangeDetails;
+    window.showHeatmapDetails = showHeatmapDetails;
+    window.renderDashboard = renderDashboard;
+    window.showKPIDetails = showKPIDetails;
+    window.currentHeatmapType = 'district';
+    window.closeModal = closeModal;
+    
+    function initDashboard() {
+        setupHeatmapTiles();
+        setupKPIClicks();
+        renderDashboard();
+        
+        var closeModalBtn = document.getElementById('closeModalBtn');
+        var closeModalFooterBtn = document.getElementById('closeModalFooterBtn');
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+        if (closeModalFooterBtn) closeModalFooterBtn.addEventListener('click', closeModal);
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    } else {
+        initDashboard();
+    }
+    </script>
+</body>
+</html>

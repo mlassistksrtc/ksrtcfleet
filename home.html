@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Home - Kerala RTC Fleet Management System</title>
+    
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    
+    <!-- html2canvas for screenshots -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Layout Loader (Self-contained - no external files needed) -->
+<script src="js/layout.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #1e3c2c, #2a4a35);
+            border-radius: 24px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .title h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+        
+        .title p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .login-status {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            color: white;
+        }
+        
+        .btn {
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #e67e22;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.7rem;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Welcome Card */
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 24px;
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        
+        .welcome-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-card .role-badge {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+        
+        .current-time {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Stats Card */
+        .stats-card {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .stats-header h3 {
+            font-size: 1rem;
+            color: #1e293b;
+        }
+        
+        .stats-header i {
+            font-size: 1.5rem;
+            color: #e67e22;
+        }
+        
+        .stats-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #1e3c2c;
+            margin-bottom: 5px;
+        }
+        
+        .stats-label {
+            color: #64748b;
+            font-size: 0.8rem;
+        }
+        
+        /* Analytics Section */
+        .analytics-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #e67e22;
+        }
+        
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .analytics-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .analytics-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .analytics-card h3 {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .analytics-card h3 i {
+            color: #e67e22;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+        
+        /* Quick Stats Grid */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .quick-stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 4px solid #e67e22;
+        }
+        
+        .quick-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .quick-stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e3c2c;
+        }
+        
+        .quick-stat-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        
+        /* Profile Section */
+        .profile-section {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #1e3c2c, #2a4a35);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .profile-avatar i {
+            font-size: 3rem;
+            color: white;
+        }
+        
+        .profile-info h3 {
+            font-size: 1.3rem;
+            color: #1e293b;
+        }
+        
+        .profile-info p {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+        
+        .profile-form {
+            max-width: 500px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e293b;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.1);
+        }
+        
+        .form-group input:disabled {
+            background: #f1f5f9;
+            cursor: not-allowed;
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* Activity Log Section */
+        .activity-section {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .activity-header h3 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .activity-filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 16px;
+            align-items: flex-end;
+        }
+        
+        body.dark-mode .activity-filters {
+            background: #0f172a;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .filter-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            background: white;
+            min-width: 150px;
+        }
+        
+        body.dark-mode .filter-group input,
+        body.dark-mode .filter-group select {
+            background: #1e293b;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+        
+        .activity-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .activity-table-wrapper {
+            overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            min-width: 1000px;
+        }
+        
+        .activity-table th,
+        .activity-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        body.dark-mode .activity-table th,
+        body.dark-mode .activity-table td {
+            border-color: #334155;
+        }
+        
+        .activity-table th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #1e293b;
+            position: sticky;
+            top: 0;
+        }
+        
+        body.dark-mode .activity-table th {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        .activity-table tr:hover {
+            background: #fef9f0;
+        }
+        
+        body.dark-mode .activity-table tr:hover {
+            background: #2d3748;
+        }
+        
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        body.dark-mode .pagination-container {
+            border-color: #334155;
+        }
+        
+        .pagination-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .page-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 0.75rem;
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal.hide {
+            display: none;
+        }
+        
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            max-width: 500px;
+            width: 90%;
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        body.dark-mode .modal-card {
+            background: #1e293b;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1e5631, #2a6b40);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .modal-close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: rotate(90deg);
+        }
+        
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 12px 20px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        body.dark-mode .modal-footer {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        
+        /* Dark Mode */
+        body.dark-mode {
+            background: #0f172a;
+        }
+        
+        body.dark-mode .stats-card,
+        body.dark-mode .analytics-card,
+        body.dark-mode .profile-section,
+        body.dark-mode .activity-section,
+        body.dark-mode .quick-stat-card {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+        
+        body.dark-mode .stats-card .stats-value,
+        body.dark-mode .quick-stat-value {
+            color: #e2e8f0;
+        }
+        
+        body.dark-mode .form-group input {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container { padding: 15px; }
+            .header { flex-direction: column; text-align: center; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .quick-stats { grid-template-columns: repeat(2, 1fr); }
+            .profile-header { flex-direction: column; text-align: center; }
+            .activity-filters { flex-direction: column; align-items: stretch; }
+            .filter-group { width: 100%; }
+            .filter-group input, .filter-group select { width: 100%; }
+            .activity-actions { width: 100%; justify-content: flex-start; }
+            .pagination-container { flex-direction: column; align-items: center; }
+        }
+        
+        @media (max-width: 480px) {
+            .quick-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+    
+    <script>
+        // Ensure user is logged in
+        if (!localStorage.getItem("rtcCurrentUser")) {
+            window.location.href = "login.html";
+        }
+        
+        // User role and workshop mapping
+        const WORKSHOP_INCHARGE_MAPPING = {
+            "CWS": { workshop: "Central Works", depot: "CWS" },
+            "RWM": { workshop: "Regional Workshop Mavelikkara", depot: "RWM" },
+            "RWA": { workshop: "Regional Workshop Aluva", depot: "RWA" },
+            "RWE": { workshop: "Regional Workshop Edappal", depot: "RWE" },
+            "RWK": { workshop: "Regional Workshop Kozhikkode", depot: "RWK" }
+        };
+        
+        // Get current user
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem("rtcCurrentUser") || "{}");
+        }
+        
+        // Format date to dd/mm/yyyy hh:mm:ss
+        function formatDateTime(dateStr) {
+            if (!dateStr) return "-";
+            try {
+                var d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    var day = d.getDate().toString().padStart(2, '0');
+                    var month = (d.getMonth() + 1).toString().padStart(2, '0');
+                    var year = d.getFullYear();
+                    var hours = d.getHours().toString().padStart(2, '0');
+                    var minutes = d.getMinutes().toString().padStart(2, '0');
+                    var seconds = d.getSeconds().toString().padStart(2, '0');
+                    return day + '/' + month + '/' + year + ' ' + hours + ':' + minutes + ':' + seconds;
+                }
+                return dateStr;
+            } catch(e) {
+                return dateStr;
+            }
+        }
+        
+        // Format date only
+        function formatDateOnly(dateStr) {
+            if (!dateStr) return "";
+            try {
+                var d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    var day = d.getDate().toString().padStart(2, '0');
+                    var month = (d.getMonth() + 1).toString().padStart(2, '0');
+                    var year = d.getFullYear();
+                    return year + '-' + month + '-' + day;
+                }
+                return dateStr;
+            } catch(e) {
+                return dateStr;
+            }
+        }
+        
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return "";
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Get user full name by username
+        function getUserFullName(username) {
+            var users = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].username === username) {
+                    return users[i].fullName || username;
+                }
+            }
+            return username;
+        }
+        
+        // ==================== ROLE-BASED FILTERING FUNCTIONS ====================
+        
+        // Get filtered fleet data based on user role
+        function getRoleFilteredFleetData() {
+            var allFleetData = window.fleetData || JSON.parse(localStorage.getItem("keralaRtcFleetData") || "[]");
+            var currentUser = getCurrentUser();
+            var role = currentUser.role;
+            var username = currentUser.username;
+            
+            // Admin and Supervisor see all
+            if (role === 'admin' || role === 'supervisor') {
+                return allFleetData;
+            }
+            
+            // Workshop Incharge - see only buses under their workshop
+            if (role === 'workshopincharge') {
+                var userWorkshop = WORKSHOP_INCHARGE_MAPPING[username] ? WORKSHOP_INCHARGE_MAPPING[username].workshop : username + " Workshop";
+                return allFleetData.filter(function(bus) {
+                    return bus.workshop === userWorkshop;
+                });
+            }
+            
+            // Operator - see only buses under their depot (username = depot code)
+            if (role === 'operator') {
+                return allFleetData.filter(function(bus) {
+                    return bus.depot === username;
+                });
+            }
+            
+            // Viewer - see all (but limited actions)
+            return allFleetData;
+        }
+        
+        // Get filtered dock entries based on user role
+        function getRoleFilteredDockEntries() {
+            var allDockEntries = JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]");
+            var currentUser = getCurrentUser();
+            var role = currentUser.role;
+            var username = currentUser.username;
+            
+            // Admin and Supervisor see all
+            if (role === 'admin' || role === 'supervisor') {
+                return allDockEntries;
+            }
+            
+            // Workshop Incharge - see only entries under their workshop
+            if (role === 'workshopincharge') {
+                var userWorkshop = WORKSHOP_INCHARGE_MAPPING[username] ? WORKSHOP_INCHARGE_MAPPING[username].workshop : username + " Workshop";
+                return allDockEntries.filter(function(entry) {
+                    return entry.workshop === userWorkshop || entry.homeWorkshop === userWorkshop;
+                });
+            }
+            
+            // Operator - see only entries they created
+            if (role === 'operator') {
+                return allDockEntries.filter(function(entry) {
+                    return entry.createdBy === username;
+                });
+            }
+            
+            // Viewer - see all (read-only)
+            return allDockEntries;
+        }
+        
+        // Filter activity logs based on user role
+        function filterActivityLogsByRole(logs, currentUser, allUsers) {
+            if (!currentUser || !logs) return [];
+            
+            var role = currentUser.role;
+            var username = currentUser.username;
+            
+            // Admin can see all logs
+            if (role === 'admin') {
+                return logs;
+            }
+            
+            // Supervisor can see all logs (but will be filtered in UI)
+            if (role === 'supervisor') {
+                return logs;
+            }
+            
+            // Workshop Incharge - see their own logs + operators under their workshop
+            if (role === 'workshopincharge') {
+                var userWorkshop = WORKSHOP_INCHARGE_MAPPING[username] ? WORKSHOP_INCHARGE_MAPPING[username].workshop : username + " Workshop";
+                var userDepot = WORKSHOP_INCHARGE_MAPPING[username] ? WORKSHOP_INCHARGE_MAPPING[username].depot : username;
+                
+                var workshopOperators = [];
+                if (allUsers) {
+                    for (var i = 0; i < allUsers.length; i++) {
+                        var u = allUsers[i];
+                        if (u.role === 'operator' && (u.workshop === userWorkshop || u.depot === userDepot || u.username === userDepot)) {
+                            workshopOperators.push(u.username);
+                        }
+                    }
+                }
+                
+                return logs.filter(function(log) {
+                    if (log.user === username) return true;
+                    if (log.role === 'operator' && workshopOperators.indexOf(log.user) !== -1) return true;
+                    return false;
+                });
+            }
+            
+            // Operator - see only their own logs
+            if (role === 'operator') {
+                return logs.filter(function(log) {
+                    return log.user === username;
+                });
+            }
+            
+            // Viewer - see limited logs
+            if (role === 'viewer') {
+                var allowedActions = ['LOGIN', 'LOGOUT', 'VIEW_REPORT', 'EXPORT'];
+                return logs.filter(function(log) {
+                    return allowedActions.indexOf(log.action) !== -1;
+                });
+            }
+            
+            return logs;
+        }
+        
+        // Calculate bus age
+        function calculateBusAge(registrationDate) {
+            if (!registrationDate) return null;
+            try {
+                var birthDate = new Date(registrationDate);
+                if (isNaN(birthDate.getTime())) return null;
+                var today = new Date();
+                var age = (today - birthDate) / (1000 * 60 * 60 * 24 * 365.25);
+                return age > 0 ? age : 0;
+            } catch(e) {
+                return null;
+            }
+        }
+        
+        // Global variables for charts
+        var chartInstances = {
+            weeklyTrend: null,
+            reasons: null,
+            depotLoad: null,
+            monthlyTrend: null
+        };
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">
+                <h1><i class="fas fa-bus"></i> Kerala RTC Fleet Intelligence</h1>
+                <p>Complete Fleet Analytics & Management System</p>
+            </div>
+            <div class="user-area">
+                <span class="login-status" id="loginStatusSpan">
+                    <i class="fas fa-user-circle"></i> Loading...
+                </span>
+                <button class="btn btn-outline" id="darkModeToggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn btn-primary" id="fleetManagerBtn">
+                    <i class="fas fa-chart-line"></i> Fleet Manager
+                </button>
+                <button class="btn btn-primary" id="dockPositionBtn" style="background: #e67e22;">
+                    <i class="fas fa-anchor"></i> Dock Position
+                </button>
+                <button class="btn btn-primary" id="claimsBtn" style="background: #8b5cf6;">
+                    <i class="fas fa-file-invoice-dollar"></i> Claims
+                </button>
+                <button class="btn btn-outline" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+        
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <div class="welcome-card">
+                <h2>Welcome back, <span id="userName">User</span>!</h2>
+                <p>Here's what's happening with your fleet today.</p>
+                <div class="role-badge" id="userRoleBadge"></div>
+                <div class="current-time" id="currentTimeDisplay"></div>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-bus"></i> Total Fleet</h3>
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stats-value" id="totalFleet">0</div>
+                <div class="stats-label">total buses in fleet</div>
+            </div>
+            
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-tools"></i> Swift Series</h3>
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="stats-value" id="swiftCount">0</div>
+                <div class="stats-label">Swift buses (including EV)</div>
+            </div>
+        </div>
+        
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="quick-stat-card" onclick="showTodayDocks()">
+                <div class="quick-stat-value" id="todayDocks">0</div>
+                <div class="quick-stat-label">Docked Today</div>
+            </div>
+            <div class="quick-stat-card" onclick="showTodayReleases()">
+                <div class="quick-stat-value" id="todayReleases">0</div>
+                <div class="quick-stat-label">Released Today</div>
+            </div>
+            <div class="quick-stat-card" onclick="showActiveDocks()">
+                <div class="quick-stat-value" id="activeDocks">0</div>
+                <div class="quick-stat-label">Active Docks</div>
+            </div>
+            <div class="quick-stat-card" onclick="showPendingApprovals()">
+                <div class="quick-stat-value" id="pendingApprovals">0</div>
+                <div class="quick-stat-label">Pending Approvals</div>
+            </div>
+            <div class="quick-stat-card" onclick="showOverdueDocks()">
+                <div class="quick-stat-value" id="overdueDocks">0</div>
+                <div class="quick-stat-label">Overdue Releases</div>
+            </div>
+            <div class="quick-stat-card" onclick="showCrossDepot()">
+                <div class="quick-stat-value" id="crossDepotDocks">0</div>
+                <div class="quick-stat-label">Cross-Depot Docks</div>
+            </div>
+        </div>
+        
+        <!-- Analytics Section -->
+        <div class="analytics-section">
+            <div class="section-title">
+                <i class="fas fa-chart-pie"></i>
+                <span>Analytics Dashboard</span>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-line"></i> Weekly Dock Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="weeklyTrendChart"></canvas>
+                    </div>
+                </div>
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-pie"></i> Dock Reasons Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="reasonsChart"></canvas>
+                    </div>
+                </div>
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-bar"></i> Depot-wise Load</h3>
+                    <div class="chart-container">
+                        <canvas id="depotLoadChart"></canvas>
+                    </div>
+                </div>
+                <div class="analytics-card">
+                    <h3><i class="fas fa-chart-line"></i> Monthly Trend</h3>
+                    <div class="chart-container">
+                        <canvas id="monthlyTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Section -->
+        <div class="profile-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-info">
+                    <h3 id="profileDisplayName">User Profile</h3>
+                    <p id="profileRole">Role: Loading...</p>
+                    <p id="profileLastLoginDisplay">Last Login: Never</p>
+                </div>
+            </div>
+            
+            <form id="profileForm" class="profile-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="profileUsername" readonly disabled>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-user-circle"></i> Full Name</label>
+                    <input type="text" id="profileFullName" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="profileEmail" placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Role</label>
+                    <input type="text" id="profileRoleField" readonly disabled>
+                </div>
+                <div class="profile-actions">
+                    <button type="button" class="btn btn-primary" id="updateProfileBtn">
+                        <i class="fas fa-save"></i> Update Profile
+                    </button>
+                    <button type="button" class="btn btn-outline" id="changePasswordBtn">
+                        <i class="fas fa-key"></i> Change Password
+                    </button>
+                    <button type="button" class="btn btn-outline" id="takeScreenshotBtn">
+                        <i class="fas fa-camera"></i> Take Screenshot
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Activity Log Section -->
+        <div class="activity-section">
+            <div class="activity-header">
+                <h3><i class="fas fa-history"></i> Recent Activity Log</h3>
+                <div class="activity-actions">
+                    <button class="btn btn-sm btn-primary" id="exportActivityBtn">
+                        <i class="fas fa-download"></i> Export to Excel
+                    </button>
+                    <button class="btn btn-sm btn-danger" id="clearActivityBtn" style="display: none;">
+                        <i class="fas fa-trash-alt"></i> Clear All Logs
+                    </button>
+                </div>
+            </div>
+            
+            <div class="activity-filters">
+                <div class="filter-group">
+                    <label><i class="fas fa-search"></i> Search by User</label>
+                    <input type="text" id="activityUserFilter" placeholder="Username...">
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-tag"></i> Action Type</label>
+                    <select id="activityActionFilter">
+                        <option value="">All Actions</option>
+                        <option value="LOGIN">Login</option>
+                        <option value="LOGOUT">Logout</option>
+                        <option value="DOCK_CREATED">Dock Created</option>
+                        <option value="BUS_RELEASED">Bus Released</option>
+                        <option value="CHANGE_REQUEST_SUBMITTED">Change Request Submitted</option>
+                        <option value="CHANGE_REQUEST_APPROVED">Change Request Approved</option>
+                        <option value="CHANGE_REQUEST_REJECTED">Change Request Rejected</option>
+                        <option value="TRANSFER">Transfer</option>
+                        <option value="EXPORT">Export</option>
+                        <option value="PASSWORD_CHANGE">Password Change</option>
+                        <option value="LOG_CLEARED">Log Cleared</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar-alt"></i> From Date</label>
+                    <input type="date" id="activityDateFrom">
+                </div>
+                <div class="filter-group">
+                    <label><i class="fas fa-calendar-alt"></i> To Date</label>
+                    <input type="date" id="activityDateTo">
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-sm btn-primary" id="applyActivityFilterBtn" style="background:#e67e22; color:white;"><i class="fas fa-filter"></i> Apply Filters</button>
+                </div>
+            </div>
+            
+            <div class="activity-table-wrapper">
+                <table class="activity-table">
+                    <thead>
+                        <tr>
+                            <th>Sl No</th>
+                            <th>Timestamp</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                        </thead>
+                    <tbody id="activityTableBody">
+                        <tr><td colspan="8" style="text-align:center;">Loading activity logs...</div></td>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination-container">
+                <div class="pagination-info">
+                    Showing <span id="activityPageStart">0</span> to <span id="activityPageEnd">0</span> of <span id="activityTotalCount">0</span> records
+                </div>
+                <div class="pagination-controls">
+                    <button class="btn btn-sm btn-outline" id="activityPrevPageBtn"><i class="fas fa-chevron-left"></i> Previous</button>
+                    <span id="activityPageInfo" class="page-info">Page 1 of 1</span>
+                    <button class="btn btn-sm btn-outline" id="activityNextPageBtn">Next <i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <i class="fas fa-chart-line"></i> Age calculation uses precise date difference (handles leap years)
+        </div>
+    </div>
+    
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal hide">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Change Password</h3>
+                <button class="modal-close" onclick="closeChangePasswordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="oldPassword" class="form-control" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="newPassword" class="form-control" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirmPassword" class="form-control" style="width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeChangePasswordModal()">Cancel</button>
+                <button class="btn btn-primary" id="submitPasswordChange">Change Password</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Clear Activity Log Confirmation Modal -->
+    <div id="clearActivityModal" class="modal hide">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Clear Activity Log</h3>
+                <button class="modal-close" onclick="closeClearActivityModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete all activity logs?</p>
+                <p style="color: #e67e22; margin-top: 10px;">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeClearActivityModal()">Cancel</button>
+                <button class="btn btn-danger" id="confirmClearActivityBtn">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        var currentUser = null;
+        var autoRefreshTimer = null;
+        var currentActivityLogs = [];
+        var filteredActivityLogs = [];
+        var activityCurrentPage = 1;
+        var activityRowsPerPage = 20;
+        var roleFilteredFleetData = [];
+        var roleFilteredDockEntries = [];
+        
+        // ==================== HELPER FUNCTIONS ====================
+        function updateCurrentTime() {
+            var now = new Date();
+            var timeString = now.toLocaleTimeString('en-IN', { hour12: false });
+            var dateString = now.toLocaleDateString('en-IN');
+            var timeDisplay = document.getElementById('currentTimeDisplay');
+            if (timeDisplay) {
+                timeDisplay.innerHTML = '<i class="fas fa-clock"></i> ' + dateString + ' ' + timeString;
+            }
+        }
+        
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').classList.add('hide');
+        }
+        
+        function closeClearActivityModal() {
+            document.getElementById('clearActivityModal').classList.add('hide');
+        }
+        
+        // ==================== ROLE-BASED KPI DETAIL FUNCTIONS ====================
+        function showTodayDocks() { 
+            var count = document.getElementById('todayDocks').innerText;
+            alert("Today's Docks: " + count); 
+        }
+        function showTodayReleases() { 
+            var count = document.getElementById('todayReleases').innerText;
+            alert("Today's Releases: " + count); 
+        }
+        function showActiveDocks() { 
+            var count = document.getElementById('activeDocks').innerText;
+            alert("Active Docks: " + count); 
+        }
+        function showPendingApprovals() { 
+            var count = document.getElementById('pendingApprovals').innerText;
+            alert("Pending Approvals: " + count); 
+        }
+        function showOverdueDocks() { 
+            var count = document.getElementById('overdueDocks').innerText;
+            alert("Overdue Docks: " + count); 
+        }
+        function showCrossDepot() { 
+            var count = document.getElementById('crossDepotDocks').innerText;
+            alert("Cross-Depot Docks: " + count); 
+        }
+        
+        // Destroy all charts
+        function destroyAllCharts() {
+            var chartNames = ['weeklyTrend', 'reasons', 'depotLoad', 'monthlyTrend'];
+            for (var i = 0; i < chartNames.length; i++) {
+                var name = chartNames[i];
+                if (chartInstances[name]) {
+                    try {
+                        chartInstances[name].destroy();
+                    } catch(e) {}
+                    chartInstances[name] = null;
+                }
+            }
+        }
+        
+        // Update analytics charts with role-based filtering
+        function updateAnalytics() {
+            if (typeof Chart === 'undefined') {
+                console.warn("Chart.js not loaded yet");
+                return;
+            }
+            
+            var entries = roleFilteredDockEntries;
+            var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            // Weekly trend
+            var weeklyData = [0,0,0,0,0,0,0];
+            for (var i = 0; i < entries.length; i++) {
+                var e = entries[i];
+                if (e.dateOfDock) {
+                    var d = new Date(e.dateOfDock);
+                    if (!isNaN(d.getTime())) {
+                        var dayIndex = d.getDay();
+                        if (dayIndex >= 0 && dayIndex < 7) weeklyData[dayIndex]++;
+                    }
+                }
+            }
+            
+            var weeklyCanvas = document.getElementById('weeklyTrendChart');
+            if (weeklyCanvas) {
+                if (chartInstances.weeklyTrend) chartInstances.weeklyTrend.destroy();
+                chartInstances.weeklyTrend = new Chart(weeklyCanvas, {
+                    type: 'line',
+                    data: { labels: days, datasets: [{ label: 'Docks', data: weeklyData, borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.1)', fill: true, tension: 0.4 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+            
+            // Reasons distribution
+            var reasons = {};
+            for (var j = 0; j < entries.length; j++) {
+                var entry = entries[j];
+                if (entry.dockReason) reasons[entry.dockReason] = (reasons[entry.dockReason] || 0) + 1;
+            }
+            var sortedReasons = Object.entries(reasons).sort(function(a,b) { return b[1] - a[1]; }).slice(0, 6);
+            
+            var reasonsCanvas = document.getElementById('reasonsChart');
+            if (reasonsCanvas) {
+                if (chartInstances.reasons) chartInstances.reasons.destroy();
+                chartInstances.reasons = new Chart(reasonsCanvas, {
+                    type: 'pie',
+                    data: { labels: sortedReasons.map(function(r) { return r[0]; }), datasets: [{ data: sortedReasons.map(function(r) { return r[1]; }), backgroundColor: ['#e67e22','#3498db','#10b981','#f97316','#8b5cf6','#dc2626'] }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'right' } } }
+                });
+            }
+            
+            // Depot load (using home depot from entries)
+            var depots = {};
+            for (var k = 0; k < entries.length; k++) {
+                var entryDepot = entries[k];
+                var depot = entryDepot.homeDepot || entryDepot.depot;
+                if (depot) depots[depot] = (depots[depot] || 0) + 1;
+            }
+            var sortedDepots = Object.entries(depots).sort(function(a,b) { return b[1] - a[1]; }).slice(0, 8);
+            
+            var depotCanvas = document.getElementById('depotLoadChart');
+            if (depotCanvas) {
+                if (chartInstances.depotLoad) chartInstances.depotLoad.destroy();
+                chartInstances.depotLoad = new Chart(depotCanvas, {
+                    type: 'bar',
+                    data: { labels: sortedDepots.map(function(d) { return d[0]; }), datasets: [{ label: 'Active Docks', data: sortedDepots.map(function(d) { return d[1]; }), backgroundColor: '#e67e22', borderRadius: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+            
+            // Monthly trend
+            var monthlyData = new Array(12).fill(0);
+            for (var m = 0; m < entries.length; m++) {
+                var entryMonth = entries[m];
+                if (entryMonth.dateOfDock) {
+                    var dMonth = new Date(entryMonth.dateOfDock);
+                    if (!isNaN(dMonth.getTime())) monthlyData[dMonth.getMonth()]++;
+                }
+            }
+            
+            var monthlyCanvas = document.getElementById('monthlyTrendChart');
+            if (monthlyCanvas) {
+                if (chartInstances.monthlyTrend) chartInstances.monthlyTrend.destroy();
+                chartInstances.monthlyTrend = new Chart(monthlyCanvas, {
+                    type: 'line',
+                    data: { labels: months, datasets: [{ label: 'Docks', data: monthlyData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.1)', fill: true, tension: 0.4 }] },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+        
+        // Load activity log with filters and pagination
+        function loadActivityLog() {
+            var allLogs = JSON.parse(localStorage.getItem("keralaRtcActivityLog") || "[]");
+            var allUsers = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+            
+            var roleFilteredLogs = filterActivityLogsByRole(allLogs, currentUser, allUsers);
+            
+            var userFilter = document.getElementById('activityUserFilter') ? document.getElementById('activityUserFilter').value.toLowerCase().trim() : '';
+            var actionFilter = document.getElementById('activityActionFilter') ? document.getElementById('activityActionFilter').value : '';
+            var dateFrom = document.getElementById('activityDateFrom') ? document.getElementById('activityDateFrom').value : '';
+            var dateTo = document.getElementById('activityDateTo') ? document.getElementById('activityDateTo').value : '';
+            
+            currentActivityLogs = roleFilteredLogs;
+            filteredActivityLogs = currentActivityLogs.filter(function(log) {
+                if (userFilter && (!log.user || log.user.toLowerCase().indexOf(userFilter) === -1)) return false;
+                if (actionFilter && log.action !== actionFilter) return false;
+                if (dateFrom) {
+                    var logDate = log.timestamp ? formatDateOnly(log.timestamp) : '';
+                    if (logDate < dateFrom) return false;
+                }
+                if (dateTo) {
+                    var logDateTo = log.timestamp ? formatDateOnly(log.timestamp) : '';
+                    if (logDateTo > dateTo) return false;
+                }
+                return true;
+            });
+            
+            filteredActivityLogs.sort(function(a, b) {
+                return new Date(b.timestamp) - new Date(a.timestamp);
+            });
+            
+            var totalCountSpan = document.getElementById('activityTotalCount');
+            if (totalCountSpan) totalCountSpan.innerText = filteredActivityLogs.length;
+            
+            activityCurrentPage = 1;
+            renderActivityTable();
+        }
+        
+        function renderActivityTable() {
+            var tbody = document.getElementById('activityTableBody');
+            if (!tbody) return;
+            
+            var startIndex = (activityCurrentPage - 1) * activityRowsPerPage;
+            var endIndex = Math.min(startIndex + activityRowsPerPage, filteredActivityLogs.length);
+            var pageLogs = filteredActivityLogs.slice(startIndex, endIndex);
+            
+            if (pageLogs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No activity records found</div></td>';
+                return;
+            }
+            
+            tbody.innerHTML = "";
+            for (var i = 0; i < pageLogs.length; i++) {
+                var log = pageLogs[i];
+                var row = tbody.insertRow();
+                var serialNo = startIndex + i + 1;
+                
+                var actionColors = {
+                    'LOGIN': '#10b981', 'LOGOUT': '#6b7280', 'DOCK_CREATED': '#e67e22',
+                    'BUS_RELEASED': '#3b82f6', 'CHANGE_REQUEST_SUBMITTED': '#8b5cf6',
+                    'CHANGE_REQUEST_APPROVED': '#10b981', 'CHANGE_REQUEST_REJECTED': '#ef4444',
+                    'TRANSFER': '#f59e0b', 'EXPORT': '#06b6d4', 'PASSWORD_CHANGE': '#ec489a',
+                    'LOG_CLEARED': '#dc2626'
+                };
+                var bgColor = actionColors[log.action] || '#6b7280';
+                
+                row.insertCell(0).innerHTML = serialNo;
+                row.insertCell(1).innerHTML = formatDateTime(log.timestamp);
+                row.insertCell(2).innerHTML = escapeHtml(log.user || '-');
+                row.insertCell(3).innerHTML = escapeHtml(getUserFullName(log.user));
+                row.insertCell(4).innerHTML = '<span class="role-badge" style="background:' + bgColor + ';">' + escapeHtml(log.role || 'user') + '</span>';
+                row.insertCell(5).innerHTML = '<span style="background:' + bgColor + '; color:white; padding:2px 8px; border-radius:20px; font-size:0.65rem;">' + escapeHtml(log.action || '-') + '</span>';
+                row.insertCell(6).innerHTML = escapeHtml(log.details || '-');
+                row.insertCell(7).innerHTML = escapeHtml(log.ip_address || '-');
+            }
+            
+            var totalPages = Math.ceil(filteredActivityLogs.length / activityRowsPerPage);
+            var pageStartSpan = document.getElementById('activityPageStart');
+            var pageEndSpan = document.getElementById('activityPageEnd');
+            var pageInfoSpan = document.getElementById('activityPageInfo');
+            var prevBtn = document.getElementById('activityPrevPageBtn');
+            var nextBtn = document.getElementById('activityNextPageBtn');
+            
+            if (pageStartSpan) pageStartSpan.innerText = filteredActivityLogs.length > 0 ? startIndex + 1 : 0;
+            if (pageEndSpan) pageEndSpan.innerText = endIndex;
+            if (pageInfoSpan) pageInfoSpan.innerText = 'Page ' + activityCurrentPage + ' of ' + (totalPages || 1);
+            if (prevBtn) prevBtn.disabled = activityCurrentPage === 1;
+            if (nextBtn) nextBtn.disabled = activityCurrentPage >= totalPages;
+        }
+        
+        function activityPrevPage() {
+            if (activityCurrentPage > 1) {
+                activityCurrentPage--;
+                renderActivityTable();
+            }
+        }
+        
+        function activityNextPage() {
+            var totalPages = Math.ceil(filteredActivityLogs.length / activityRowsPerPage);
+            if (activityCurrentPage < totalPages) {
+                activityCurrentPage++;
+                renderActivityTable();
+            }
+        }
+        
+        function applyFilters() {
+            activityCurrentPage = 1;
+            loadActivityLog();
+        }
+        
+        // Export activity log to Excel
+        function exportActivityLog() {
+            if (filteredActivityLogs.length === 0) {
+                alert("No activity logs to export!");
+                return;
+            }
+            
+            var exportData = [];
+            for (var idx = 0; idx < filteredActivityLogs.length; idx++) {
+                var log = filteredActivityLogs[idx];
+                exportData.push({
+                    'Sl No': idx + 1,
+                    'Timestamp': formatDateTime(log.timestamp),
+                    'Username': log.user || '-',
+                    'Full Name': getUserFullName(log.user),
+                    'Role': log.role || 'user',
+                    'Action': log.action || '-',
+                    'Details': log.details || '-',
+                    'IP Address': log.ip_address || '-'
+                });
+            }
+            
+            var worksheet = XLSX.utils.json_to_sheet(exportData);
+            var workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Activity Log");
+            XLSX.writeFile(workbook, "activity_log_" + new Date().toISOString().slice(0,10) + ".xlsx");
+            alert("Activity log exported! Total records: " + filteredActivityLogs.length);
+            
+            addActivityLog(currentUser.id, currentUser.username, "EXPORT", "Exported activity log to Excel");
+        }
+        
+        // Clear all activity logs (Admin only)
+        function clearAllActivityLogs() {
+            if (!currentUser || currentUser.role !== 'admin') {
+                alert("Only Admin can clear activity logs!");
+                return;
+            }
+            document.getElementById('clearActivityModal').classList.remove('hide');
+        }
+        
+        function confirmClearActivityLogs() {
+            localStorage.setItem("keralaRtcActivityLog", JSON.stringify([]));
+            alert("All activity logs have been cleared!");
+            closeClearActivityModal();
+            loadActivityLog();
+            addActivityLog(currentUser.id, currentUser.username, "LOG_CLEARED", "Activity log cleared by admin");
+            setTimeout(loadActivityLog, 100);
+        }
+        
+        // Add activity log
+        function addActivityLog(userId, username, action, details) {
+            try {
+                var activityLog = JSON.parse(localStorage.getItem("keralaRtcActivityLog") || "[]");
+                var userRole = 'system';
+                var users = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+                for (var i = 0; i < users.length; i++) {
+                    if (users[i].username === username) {
+                        userRole = users[i].role || 'user';
+                        break;
+                    }
+                }
+                
+                activityLog.unshift({
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    action: action,
+                    details: details,
+                    user: username,
+                    username: username,
+                    userId: userId,
+                    role: userRole,
+                    ip_address: '127.0.0.1'
+                });
+                
+                if (activityLog.length > 2000) activityLog = activityLog.slice(0, 2000);
+                localStorage.setItem("keralaRtcActivityLog", JSON.stringify(activityLog));
+            } catch(e) {
+                console.error("Error adding activity log:", e);
+            }
+        }
+        
+        // Take screenshot
+        function takeScreenshot() {
+            html2canvas(document.querySelector('.app-container')).then(function(canvas) {
+                var link = document.createElement('a');
+                link.download = 'home_screenshot_' + new Date().toISOString().slice(0,19).replace(/:/g, '-') + '.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                alert("Screenshot saved!");
+                addActivityLog(currentUser.id, currentUser.username, "SCREENSHOT", "Home page screenshot taken");
+            }).catch(function(err) {
+                console.error("Screenshot error:", err);
+                alert("Could not take screenshot");
+            });
+        }
+        
+        // Load user profile
+        function loadUserProfile() {
+            var user = getCurrentUser();
+            var users = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+            var fullUser = null;
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === user.id) {
+                    fullUser = users[i];
+                    break;
+                }
+            }
+            
+            currentUser = fullUser || user;
+            
+            if (user) {
+                var roleDisplay = user.role || "viewer";
+                if (roleDisplay === "supervisor") roleDisplay = "Supervisor";
+                else if (roleDisplay === "admin") roleDisplay = "Admin";
+                else if (roleDisplay === "operator") roleDisplay = "Operator";
+                else if (roleDisplay === "workshopincharge") roleDisplay = "Workshop Incharge";
+                else if (roleDisplay === "viewer") roleDisplay = "Viewer";
+                
+                var loginStatusSpan = document.getElementById("loginStatusSpan");
+                if (loginStatusSpan) {
+                    loginStatusSpan.innerHTML = '<i class="fas fa-user-circle"></i> ' + (user.username || 'User') + ' (' + roleDisplay + ')';
+                }
+                
+                document.getElementById('userName').innerText = (fullUser && fullUser.fullName) || user.username || 'User';
+                document.getElementById('userRoleBadge').innerHTML = '<i class="fas fa-shield-alt"></i> ' + roleDisplay;
+                document.getElementById('profileDisplayName').innerText = (fullUser && fullUser.fullName) || user.username || 'User';
+                document.getElementById('profileRole').innerHTML = '<i class="fas fa-tag"></i> Role: ' + roleDisplay;
+                document.getElementById('profileLastLoginDisplay').innerHTML = '<i class="fas fa-clock"></i> Last Login: ' + (fullUser && fullUser.lastLogin ? formatDateTime(fullUser.lastLogin) : 'Never');
+                
+                document.getElementById('profileUsername').value = user.username || '';
+                document.getElementById('profileFullName').value = (fullUser && fullUser.fullName) || '';
+                document.getElementById('profileEmail').value = (fullUser && fullUser.email) || '';
+                document.getElementById('profileRoleField').value = roleDisplay;
+                
+                var clearBtn = document.getElementById('clearActivityBtn');
+                if (clearBtn) {
+                    clearBtn.style.display = user.role === 'admin' ? 'inline-flex' : 'none';
+                }
+                
+                // Show role-based message
+                var roleMsgDiv = document.getElementById('roleDashboardMsg');
+                if (!roleMsgDiv) {
+                    roleMsgDiv = document.createElement('div');
+                    roleMsgDiv.id = 'roleDashboardMsg';
+                    roleMsgDiv.className = 'info';
+                    roleMsgDiv.style.cssText = 'margin-bottom: 20px; padding: 12px; border-radius: 8px; display: none;';
+                    var welcomeCard = document.querySelector('.welcome-card');
+                    if (welcomeCard) {
+                        welcomeCard.insertAdjacentElement('afterend', roleMsgDiv);
+                    }
+                }
+                
+                if (roleMsgDiv) {
+                    if (roleDisplay === 'Operator') {
+                        roleMsgDiv.innerHTML = '<i class="fas fa-info-circle"></i> You are viewing data for depot: <strong>' + user.username + '</strong>. Only buses belonging to this depot are shown.';
+                        roleMsgDiv.style.display = 'block';
+                    } else if (roleDisplay === 'Workshop Incharge') {
+                        var workshopName = WORKSHOP_INCHARGE_MAPPING[user.username] ? WORKSHOP_INCHARGE_MAPPING[user.username].workshop : user.username;
+                        roleMsgDiv.innerHTML = '<i class="fas fa-info-circle"></i> You are viewing data for workshop: <strong>' + workshopName + '</strong>. Only buses under this workshop are shown.';
+                        roleMsgDiv.style.display = 'block';
+                    } else {
+                        roleMsgDiv.style.display = 'none';
+                    }
+                }
+            }
+        }
+        
+        // Update profile
+        function updateProfile() {
+            var user = getCurrentUser();
+            var users = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+            var fullName = document.getElementById('profileFullName').value;
+            var email = document.getElementById('profileEmail').value;
+            
+            var userIndex = -1;
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === user.id) {
+                    userIndex = i;
+                    break;
+                }
+            }
+            
+            if (userIndex !== -1) {
+                users[userIndex].fullName = fullName;
+                users[userIndex].email = email;
+                localStorage.setItem("rtcFleetUsers", JSON.stringify(users));
+                
+                var sessionUser = getCurrentUser();
+                if (sessionUser) {
+                    sessionUser.fullName = fullName;
+                    sessionUser.email = email;
+                    localStorage.setItem("rtcCurrentUser", JSON.stringify(sessionUser));
+                }
+                
+                alert("Profile updated successfully!");
+                loadUserProfile();
+            } else {
+                alert("User not found");
+            }
+        }
+        
+        // Change password
+        function changePassword() {
+            var oldPassword = document.getElementById('oldPassword').value;
+            var newPassword = document.getElementById('newPassword').value;
+            var confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!oldPassword || !newPassword) {
+                alert("Please fill all fields");
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert("New passwords do not match");
+                return;
+            }
+            
+            if (newPassword.length < 4) {
+                alert("Password must be at least 4 characters");
+                return;
+            }
+            
+            var users = JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]");
+            var user = getCurrentUser();
+            var userIndex = -1;
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].id === user.id) {
+                    userIndex = i;
+                    break;
+                }
+            }
+            
+            if (userIndex !== -1 && users[userIndex].password === oldPassword) {
+                users[userIndex].password = newPassword;
+                localStorage.setItem("rtcFleetUsers", JSON.stringify(users));
+                alert("Password changed successfully!");
+                closeChangePasswordModal();
+                document.getElementById('oldPassword').value = "";
+                document.getElementById('newPassword').value = "";
+                document.getElementById('confirmPassword').value = "";
+                addActivityLog(user.id, user.username, "PASSWORD_CHANGE", "User changed password");
+            } else {
+                alert("Current password is incorrect");
+            }
+        }
+        
+        // Load fleet stats with role-based filtering
+        function loadFleetStats() {
+            roleFilteredFleetData = getRoleFilteredFleetData();
+            document.getElementById('totalFleet').innerText = roleFilteredFleetData.length;
+            
+            var swiftCount = 0;
+            for (var i = 0; i < roleFilteredFleetData.length; i++) {
+                var busClass = String(roleFilteredFleetData[i].busClass || '').toUpperCase();
+                if (busClass.startsWith('SWIFT')) swiftCount++;
+            }
+            document.getElementById('swiftCount').innerText = swiftCount;
+            
+            // Update window.fleetData for other modules
+            window.fleetData = roleFilteredFleetData;
+        }
+        
+        // Load dock stats with role-based filtering
+        function loadDockStats() {
+            roleFilteredDockEntries = getRoleFilteredDockEntries();
+            var today = new Date().toISOString().split('T')[0];
+            
+            var todayDocks = 0, todayReleases = 0, activeDocks = 0, pendingApprovals = 0, overdueDocks = 0, crossDepotDocks = 0;
+            
+            for (var i = 0; i < roleFilteredDockEntries.length; i++) {
+                var e = roleFilteredDockEntries[i];
+                if (e.dateOfDock === today && e.status !== "Released" && e.status !== "Rejected") todayDocks++;
+                if (e.actualReleaseDate === today || e.releasedDate === today) todayReleases++;
+                if (e.status !== "Released" && e.status !== "Rejected") activeDocks++;
+                if (e.status === "Pending Approval") pendingApprovals++;
+                if (e.proposedReleaseDate < today && e.status !== "Released" && e.status !== "Rejected") overdueDocks++;
+                if (e.isHomeDepotChanged === true && e.status !== "Released" && e.status !== "Rejected") crossDepotDocks++;
+            }
+            
+            document.getElementById('todayDocks').innerText = todayDocks;
+            document.getElementById('todayReleases').innerText = todayReleases;
+            document.getElementById('activeDocks').innerText = activeDocks;
+            document.getElementById('pendingApprovals').innerText = pendingApprovals;
+            document.getElementById('overdueDocks').innerText = overdueDocks;
+            document.getElementById('crossDepotDocks').innerText = crossDepotDocks;
+        }
+        
+        // Navigation
+        function setupNavigation() {
+            document.getElementById('fleetManagerBtn').onclick = function() { 
+                addActivityLog(currentUser.id, currentUser.username, "NAVIGATION", "Navigated to Fleet Manager");
+                window.location.href = 'index.html'; 
+            };
+            document.getElementById('dockPositionBtn').onclick = function() { 
+                addActivityLog(currentUser.id, currentUser.username, "NAVIGATION", "Navigated to Dock Position");
+                window.location.href = 'dockposition.html'; 
+            };
+            document.getElementById('claimsBtn').onclick = function() { 
+                addActivityLog(currentUser.id, currentUser.username, "NAVIGATION", "Navigated to Claims Management");
+                window.location.href = 'claims.html'; 
+            };
+            document.getElementById('logoutBtn').onclick = function() {
+                addActivityLog(currentUser.id, currentUser.username, "LOGOUT", "User logged out");
+                localStorage.removeItem('rtcCurrentUser');
+                window.location.href = 'login.html';
+            };
+        }
+        
+        // Dark mode
+        function setupDarkMode() {
+            if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+            document.getElementById('darkModeToggle').onclick = function() {
+                document.body.classList.toggle('dark-mode');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            };
+        }
+        
+        // Initialize dashboard
+        function initDashboard() {
+            console.log("Initializing home page with role-based filtering...");
+            loadUserProfile();
+            loadFleetStats();
+            loadDockStats();
+            updateAnalytics();
+            loadActivityLog();
+            setupNavigation();
+            setupDarkMode();
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            document.getElementById('updateProfileBtn').onclick = updateProfile;
+            document.getElementById('changePasswordBtn').onclick = function() { document.getElementById('changePasswordModal').classList.remove('hide'); };
+            document.getElementById('submitPasswordChange').onclick = changePassword;
+            document.getElementById('takeScreenshotBtn').onclick = takeScreenshot;
+            document.getElementById('exportActivityBtn').onclick = exportActivityLog;
+            document.getElementById('clearActivityBtn').onclick = clearAllActivityLogs;
+            document.getElementById('confirmClearActivityBtn').onclick = confirmClearActivityLogs;
+            document.getElementById('applyActivityFilterBtn').onclick = applyFilters;
+            document.getElementById('activityPrevPageBtn').onclick = activityPrevPage;
+            document.getElementById('activityNextPageBtn').onclick = activityNextPage;
+            document.getElementById('activityUserFilter').onkeypress = function(e) { if (e.key === 'Enter') applyFilters(); };
+            
+            if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+            autoRefreshTimer = setInterval(function() {
+                loadFleetStats();
+                loadDockStats();
+                updateAnalytics();
+                loadActivityLog();
+            }, 30000);
+            
+            console.log("Home page initialized for user:", currentUser ? currentUser.username : 'Guest', "Role:", currentUser ? currentUser.role : 'viewer');
+            console.log("Filtered fleet size:", roleFilteredFleetData.length);
+            console.log("Filtered dock entries:", roleFilteredDockEntries.length);
+        }
+        
+        // Expose global functions
+        window.showTodayDocks = showTodayDocks;
+        window.showTodayReleases = showTodayReleases;
+        window.showActiveDocks = showActiveDocks;
+        window.showPendingApprovals = showPendingApprovals;
+        window.showOverdueDocks = showOverdueDocks;
+        window.showCrossDepot = showCrossDepot;
+        window.closeChangePasswordModal = closeChangePasswordModal;
+        window.closeClearActivityModal = closeClearActivityModal;
+        
+        // Start
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDashboard);
+        } else {
+            initDashboard();
+        }
+    </script>
+    <!-- Enhanced Features -->
+    <script src="js/enhanced-features.js"></script>
+    <link rel="stylesheet" href="css/enhanced-styles.css">
+    <link rel="manifest" href="manifest.json">
+</body>
+</html>

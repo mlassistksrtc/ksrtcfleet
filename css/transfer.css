@@ -1,0 +1,969 @@
+/* ==================== TRANSFER PAGE STYLES ==================== */
+
+.transfer-container {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.transfer-section,
+.add-bus-section,
+.transfer-history-section,
+.edit-bus-section {
+    background: #f8fafc;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.section-header h2 {
+    font-size: 1.2rem;
+    color: #1e293b;
+    margin: 0;
+}
+
+.section-header h2 i {
+    color: #e67e22;
+    margin-right: 10px;
+}
+
+.section-note {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.section-note i {
+    margin-right: 4px;
+}
+
+/* ==================== BUS SEARCH SECTION ==================== */
+
+.search-bus-section {
+    margin-bottom: 20px;
+}
+
+.search-bus-section label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #4b5563;
+    margin-bottom: 8px;
+}
+
+.bus-search-wrapper {
+    position: relative;
+}
+
+#busSearchInput {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+#busSearchInput:focus {
+    outline: none;
+    border-color: #e67e22;
+    box-shadow: 0 0 0 2px rgba(230,126,34,0.1);
+}
+
+.search-results-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 100;
+    display: none;
+}
+
+.search-results-dropdown.show {
+    display: block;
+}
+
+.search-result-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.search-result-item:hover {
+    background: #fef9f0;
+}
+
+.search-result-item .bus-no {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.search-result-item .reg-no {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin-left: 8px;
+}
+
+.search-result-item .order-info {
+    font-size: 0.65rem;
+    color: #e67e22;
+    display: block;
+}
+
+/* ==================== BUS DETAILS CARD ==================== */
+
+.bus-details-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.bus-details-card h3 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    color: #1e5631;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.detail-value {
+    font-size: 0.85rem;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.detail-value.highlight {
+    color: #e67e22;
+    font-weight: 700;
+}
+
+/* ==================== TRANSFER OPTIONS ==================== */
+
+.transfer-options {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.transfer-options h3 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    color: #1e5631;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.transfer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.transfer-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.transfer-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.transfer-field select,
+.transfer-field input {
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    background: white;
+    cursor: pointer;
+}
+
+.transfer-field select:focus,
+.transfer-field input:focus {
+    outline: none;
+    border-color: #e67e22;
+}
+
+.transfer-actions {
+    text-align: center;
+}
+
+/* ==================== ADD BUS FORM ==================== */
+
+.add-bus-form {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+/* ==================== EDIT BUS SECTION ==================== */
+
+.edit-bus-form-container {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.edit-bus-form h3 {
+    font-size: 1rem;
+    margin-bottom: 16px;
+    color: #e67e22;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.edit-bus-form h3 i {
+    margin-right: 8px;
+}
+
+/* ==================== COMMON FORM STYLES ==================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.form-group label i {
+    width: 18px;
+    color: #e67e22;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #e67e22;
+    box-shadow: 0 0 0 2px rgba(230,126,34,0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.form-message {
+    margin-top: 16px;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    display: none;
+}
+
+.form-message.success {
+    display: block;
+    background: #e8f5e9;
+    color: #1e5631;
+    border: 1px solid #c8e6c9;
+}
+
+.form-message.error {
+    display: block;
+    background: #ffebee;
+    color: #b91c1c;
+    border: 1px solid #ffcdd2;
+}
+
+/* ==================== TRANSFER HISTORY TABLE ==================== */
+
+.transfer-history-section .table-wrapper {
+    overflow-x: auto;
+}
+
+#transferHistoryTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+#transferHistoryTable th,
+#transferHistoryTable td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+#transferHistoryTable th {
+    background: #f8fafc;
+    color: #2c3e50;
+    font-weight: 700;
+}
+
+#transferHistoryTable tr:hover {
+    background: #fef9f0;
+}
+
+/* ==================== BUTTON STYLES ==================== */
+
+.btn {
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn i {
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #1e5631, #2a6b40);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(30,86,49,0.3);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+}
+
+.btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #4b5563;
+}
+
+.btn-outline:hover {
+    background: #f8fafc;
+    border-color: #e67e22;
+    color: #e67e22;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+}
+
+.btn-excel {
+    background: #1e8449;
+    color: white;
+}
+
+.btn-excel:hover {
+    background: #145a32;
+}
+
+.btn-pdf {
+    background: #e74c3c;
+    color: white;
+}
+
+.btn-pdf:hover {
+    background: #c0392b;
+}
+
+/* ==================== SEARCH WRAPPER ==================== */
+
+.search-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.search-wrapper .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 0.8rem;
+    pointer-events: none;
+}
+
+.search-wrapper input {
+    padding-left: 35px !important;
+}
+
+/* ==================== USER MANAGEMENT CONTAINER ==================== */
+
+.user-management-container {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.user-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.user-header h2 {
+    font-size: 1.3rem;
+    color: #1e293b;
+    margin: 0;
+}
+
+.user-header h2 i {
+    color: #e67e22;
+    margin-right: 10px;
+}
+
+.user-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* ==================== TABLE CARD ==================== */
+
+.table-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.table-card .section-title {
+    background: #f8fafc;
+    padding: 15px 20px;
+    font-weight: 700;
+    color: #1e5631;
+    border-bottom: 1px solid #e2e8f0;
+    margin: 0;
+}
+
+.table-card .section-title i {
+    margin-right: 8px;
+    color: #e67e22;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    padding: 0;
+}
+
+.table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.table-wrapper th,
+.table-wrapper td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.table-wrapper th {
+    background: #f8fafc;
+    color: #2c3e50;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+}
+
+.table-wrapper tr:hover {
+    background: #fef9f0;
+}
+
+/* ==================== INFO MESSAGE ==================== */
+
+.info-message {
+    background: #dbeafe;
+    border-left: 4px solid #3b82f6;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #1e40af;
+}
+
+.info-message i {
+    margin-right: 8px;
+}
+
+.warning-message {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: #92400e;
+}
+
+.warning-message i {
+    margin-right: 8px;
+    color: #f59e0b;
+}
+
+/* ==================== MODAL STYLES ==================== */
+
+.login-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+
+.modal-card {
+    max-width: 90%;
+    width: 500px;
+    max-height: 90vh;
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    padding: 15px 20px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.modal-header h3 i {
+    margin-right: 8px;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.modal-close:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-footer {
+    padding: 12px 20px;
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+/* ==================== SECTION TILES ==================== */
+
+.section-tile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: white;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid #e2e8f0;
+}
+
+.section-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    border-color: #e67e22;
+}
+
+.section-tile.active {
+    border-color: #e67e22;
+    background: #fef9f0;
+}
+
+.section-tile-icon {
+    width: 48px;
+    height: 48px;
+    background: #fef9f0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #e67e22;
+}
+
+.section-tile-content h3 {
+    font-size: 1rem;
+    margin: 0 0 4px 0;
+    color: #1e293b;
+}
+
+.section-tile-content p {
+    font-size: 0.7rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+/* ==================== RESPONSIVE DESIGN ==================== */
+
+@media (max-width: 768px) {
+    .transfer-container,
+    .user-management-container {
+        padding: 12px;
+    }
+    
+    .transfer-section,
+    .add-bus-section,
+    .transfer-history-section,
+    .edit-bus-section {
+        padding: 12px;
+    }
+    
+    .transfer-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions button {
+        width: 100%;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .user-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .user-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    
+    .modal-card {
+        width: 95%;
+        max-height: 95vh;
+    }
+    
+    .modal-header h3 {
+        font-size: 0.9rem;
+    }
+    
+    .table-wrapper th,
+    .table-wrapper td {
+        padding: 8px 6px;
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .transfer-container,
+    .user-management-container {
+        padding: 8px;
+    }
+    
+    .section-tile {
+        padding: 12px;
+    }
+    
+    .section-tile-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+    
+    .section-tile-content h3 {
+        font-size: 0.85rem;
+    }
+    
+    .btn {
+        padding: 8px 12px;
+        font-size: 0.75rem;
+    }
+    
+    .btn-sm {
+        padding: 4px 8px;
+        font-size: 0.65rem;
+    }
+}
+
+/* ==================== UTILITY CLASSES ==================== */
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.mt-2 {
+    margin-top: 8px;
+}
+
+.mt-3 {
+    margin-top: 12px;
+}
+
+.mt-4 {
+    margin-top: 16px;
+}
+
+.mb-2 {
+    margin-bottom: 8px;
+}
+
+.mb-3 {
+    margin-bottom: 12px;
+}
+
+.mb-4 {
+    margin-bottom: 16px;
+}
+
+.d-none {
+    display: none;
+}
+
+.d-block {
+    display: block;
+}
+
+.d-flex {
+    display: flex;
+}
+
+.align-center {
+    align-items: center;
+}
+
+.justify-between {
+    justify-content: space-between;
+}
+
+.gap-2 {
+    gap: 8px;
+}
+
+.gap-3 {
+    gap: 12px;
+}
+
+/* ==================== SCROLLBAR STYLES ==================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* ==================== PRINT STYLES ==================== */
+
+@media print {
+    .btn,
+    .modal-close,
+    .user-header-actions,
+    .section-tile {
+        display: none !important;
+    }
+    
+    .transfer-container,
+    .user-management-container {
+        padding: 0;
+        box-shadow: none;
+    }
+    
+    .table-wrapper {
+        overflow: visible;
+    }
+    
+    .modal-card {
+        position: static;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+    /* ==================== CLEAR ALL SCRAP BUTTON ==================== */
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+}
+
+.btn-danger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+}
+
+#clearAllScrapBtn {
+    background: #dc2626;
+    color: white;
+    border: none;
+}
+
+#clearAllScrapBtn:hover {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+}

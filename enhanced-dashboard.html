@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Enhanced Dashboard - KSRTC Fleet Manager</title>
+    
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+    
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8eef5 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c2c, #2a4a35);
+            border-radius: 24px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .title h1 {
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+        
+        .title p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .login-status {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            color: white;
+        }
+        
+        .btn {
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #e67e22;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.7rem;
+        }
+        
+        /* Navigation Tiles */
+        .nav-tiles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tile {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .nav-tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tile i {
+            font-size: 2rem;
+            color: #e67e22;
+            margin-bottom: 10px;
+        }
+        
+        .nav-tile h3 {
+            font-size: 1rem;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        
+        .nav-tile p {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+        
+        body.dark-mode .nav-tile {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        
+        body.dark-mode .nav-tile h3 {
+            color: #e2e8f0;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        body.dark-mode .card {
+            background: #1e293b;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        body.dark-mode .card-header {
+            border-color: #334155;
+        }
+        
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-header h3 i {
+            color: #e67e22;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+        
+        body.dark-mode .stat-card {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e5631;
+        }
+        
+        body.dark-mode .stat-value {
+            color: #e67e22;
+        }
+        
+        .stat-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e67e22, #f39c12);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+        
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        body.dark-mode th, body.dark-mode td {
+            border-color: #334155;
+        }
+        
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        
+        body.dark-mode th {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        
+        .modal.hide {
+            display: none;
+        }
+        
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            animation: slideIn 0.3s ease;
+        }
+        
+        body.dark-mode .modal-card {
+            background: #1e293b;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1e5631, #2a6b40);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 12px 20px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        body.dark-mode .modal-footer {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        
+        /* Notification */
+        .notification-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            z-index: 10001;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .notification-toast.error {
+            background: #dc2626;
+        }
+        
+        .notification-toast.warning {
+            background: #f59e0b;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 15px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tiles {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-tiles {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Dark Mode */
+        body.dark-mode {
+            background: #0f172a;
+        }
+        
+        body.dark-mode .card {
+            background: #1e293b;
+        }
+    </style>
+    
+    <script>
+        // Check login
+        if (!localStorage.getItem("rtcCurrentUser")) {
+            window.location.href = "login.html";
+        }
+        
+        // Helper functions
+        function escapeHtml(text) {
+            if (!text) return "";
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatDateTime(dateStr) {
+            if (!dateStr) return "-";
+            try {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    const day = d.getDate().toString().padStart(2, '0');
+                    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+                    const year = d.getFullYear();
+                    const hours = d.getHours().toString().padStart(2, '0');
+                    const minutes = d.getMinutes().toString().padStart(2, '0');
+                    return `${day}/${month}/${year} ${hours}:${minutes}`;
+                }
+                return dateStr;
+            } catch(e) {
+                return dateStr;
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `notification-toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function addActivityLog(action, details) {
+            try {
+                const currentUser = JSON.parse(localStorage.getItem("rtcCurrentUser") || "{}");
+                let logs = JSON.parse(localStorage.getItem("keralaRtcActivityLog") || "[]");
+                logs.unshift({
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    action: action,
+                    details: details,
+                    user: currentUser.username || "system",
+                    role: currentUser.role || "system",
+                    ip_address: '127.0.0.1'
+                });
+                if (logs.length > 1000) logs = logs.slice(0, 1000);
+                localStorage.setItem("keralaRtcActivityLog", JSON.stringify(logs));
+            } catch(e) {}
+        }
+        
+        let currentUser = null;
+        
+        function loadUser() {
+            currentUser = JSON.parse(localStorage.getItem("rtcCurrentUser") || "{}");
+            const statusSpan = document.getElementById('loginStatusSpan');
+            if (statusSpan && currentUser.username) {
+                let roleDisplay = currentUser.role || 'viewer';
+                if (roleDisplay === 'admin') roleDisplay = 'Admin';
+                else if (roleDisplay === 'supervisor') roleDisplay = 'Supervisor';
+                else if (roleDisplay === 'workshopincharge') roleDisplay = 'Workshop Incharge';
+                else if (roleDisplay === 'operator') roleDisplay = 'Operator';
+                statusSpan.innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.username} (${roleDisplay})`;
+            }
+        }
+        
+        // Navigation
+        function navigateTo(page) {
+            addActivityLog("NAVIGATION", `Navigated to ${page}`);
+            window.location.href = page;
+        }
+        
+        // ==================== 1. PENDING ACTIONS WIDGET ====================
+        function updatePendingActions() {
+            const changeRequests = JSON.parse(localStorage.getItem("keralaRtcDockChangeRequests") || "[]");
+            const dockEntries = JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]");
+            
+            const pendingRequests = changeRequests.filter(r => r.status === "pending").length;
+            const pendingApprovals = dockEntries.filter(e => e.status === "Pending Approval").length;
+            const totalPending = pendingRequests + pendingApprovals;
+            
+            document.getElementById('pendingRequestsCount').innerText = pendingRequests;
+            document.getElementById('pendingApprovalsCount').innerText = pendingApprovals;
+            document.getElementById('totalPendingCount').innerText = totalPending;
+            
+            // Update progress bar (assuming max 50 pending)
+            const percent = Math.min((totalPending / 50) * 100, 100);
+            document.getElementById('pendingProgressFill').style.width = percent + '%';
+        }
+        
+        // ==================== 2. DEPOT PERFORMANCE ====================
+        function updateDepotPerformance() {
+            const dockEntries = JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]");
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            
+            const depotStats = {};
+            dockEntries.forEach(entry => {
+                const depot = entry.homeDepot || entry.depot;
+                if (!depot) return;
+                if (!depotStats[depot]) {
+                    depotStats[depot] = { total: 0, completed: 0, totalDays: 0 };
+                }
+                depotStats[depot].total++;
+                if (entry.status === "Released") {
+                    depotStats[depot].completed++;
+                    const dockDays = calculateDays(entry.dateOfDock, entry.actualReleaseDate);
+                    depotStats[depot].totalDays += dockDays;
+                }
+            });
+            
+            const container = document.getElementById('depotPerformanceList');
+            if (!container) return;
+            
+            let html = '';
+            const sorted = Object.entries(depotStats).sort((a, b) => b[1].total - a[1].total).slice(0, 6);
+            sorted.forEach(([depot, stats]) => {
+                const completionRate = stats.total > 0 ? ((stats.completed / stats.total) * 100).toFixed(1) : 0;
+                const avgDays = stats.completed > 0 ? (stats.totalDays / stats.completed).toFixed(1) : 0;
+                html += `
+                    <div class="stat-card" onclick="showDepotDetail('${depot}')">
+                        <div class="stat-value" style="font-size: 1.2rem;">${escapeHtml(depot)}</div>
+                        <div class="stat-label">${stats.total} docks | ${completionRate}% done</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${completionRate}%;"></div></div>
+                        <div class="stat-label">⏱️ Avg ${avgDays} days</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html || '<div style="text-align:center; padding:20px;">No data available</div>';
+        }
+        
+        function calculateDays(start, end) {
+            if (!start) return 0;
+            try {
+                const s = new Date(start);
+                const e = end ? new Date(end) : new Date();
+                return Math.ceil(Math.abs(e - s) / (1000 * 60 * 60 * 24));
+            } catch(e) { return 0; }
+        }
+        
+        function showDepotDetail(depot) {
+            showToast(`Showing details for ${depot}`, 'info');
+            // Could open modal with detailed stats
+        }
+        
+        // ==================== 3. FLEET HEALTH ====================
+        function updateFleetHealth() {
+            const fleetData = window.fleetData || JSON.parse(localStorage.getItem("keralaRtcFleetData") || "[]");
+            const dockEntries = JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]");
+            
+            const ageBuckets = { "0-5": 0, "5-10": 0, "10-15": 0, "15+": 0 };
+            fleetData.forEach(bus => {
+                const age = calculateBusAge(bus.registrationDate);
+                if (age < 5) ageBuckets["0-5"]++;
+                else if (age < 10) ageBuckets["5-10"]++;
+                else if (age < 15) ageBuckets["10-15"]++;
+                else ageBuckets["15+"]++;
+            });
+            
+            const activeDocked = dockEntries.filter(e => e.status !== "Released").length;
+            const totalBuses = fleetData.length || 1;
+            const availability = ((totalBuses - activeDocked) / totalBuses * 100).toFixed(1);
+            
+            document.getElementById('totalBuses').innerText = totalBuses;
+            document.getElementById('activeBuses').innerText = totalBuses - activeDocked;
+            document.getElementById('dockedBuses').innerText = activeDocked;
+            document.getElementById('availabilityPercent').innerText = availability + '%';
+            
+            document.getElementById('youngFleet').innerHTML = `<span class="stat-value">${ageBuckets["0-5"]}</span><div class="stat-label">0-5 Years</div>`;
+            document.getElementById('oldFleet').innerHTML = `<span class="stat-value">${ageBuckets["15+"]}</span><div class="stat-label">15+ Years</div>`;
+            
+            // Update availability progress bar
+            const availPercent = Math.min(availability, 100);
+            document.getElementById('availabilityFill').style.width = availPercent + '%';
+        }
+        
+        function calculateBusAge(regDate) {
+            if (!regDate) return 0;
+            try {
+                const birth = new Date(regDate);
+                if (isNaN(birth.getTime())) return 0;
+                const today = new Date();
+                return (today - birth) / (1000 * 60 * 60 * 24 * 365.25);
+            } catch(e) { return 0; }
+        }
+        
+        // ==================== 4. RECENT ACTIVITIES ====================
+        function updateRecentActivities() {
+            const logs = JSON.parse(localStorage.getItem("keralaRtcActivityLog") || "[]");
+            const tbody = document.getElementById('recentActivitiesBody');
+            if (!tbody) return;
+            
+            const recent = logs.slice(0, 10);
+            if (recent.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No activities found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            recent.forEach(log => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerHTML = formatDateTime(log.timestamp);
+                row.insertCell(1).innerHTML = escapeHtml(log.user || '-');
+                row.insertCell(2).innerHTML = `<span class="badge" style="background:#e67e22; color:white; padding:2px 8px; border-radius:20px; font-size:0.65rem;">${escapeHtml(log.action || '-')}</span>`;
+                row.insertCell(3).innerHTML = escapeHtml(log.details || '-');
+            });
+        }
+        
+        // ==================== 5. SESSION TIMEOUT ====================
+        let sessionTimer;
+        const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes
+        
+        function resetSessionTimer() {
+            if (sessionTimer) clearTimeout(sessionTimer);
+            sessionTimer = setTimeout(logoutDueToInactivity, SESSION_TIMEOUT);
+        }
+        
+        function logoutDueToInactivity() {
+            showToast("Session expired due to inactivity. Please login again.", "warning");
+            setTimeout(() => {
+                localStorage.removeItem("rtcCurrentUser");
+                window.location.href = "login.html";
+            }, 2000);
+        }
+        
+        // Track user activity
+        ['click', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(event => {
+            document.addEventListener(event, resetSessionTimer);
+        });
+        
+        // ==================== 6. BACKUP FUNCTIONALITY ====================
+        function backupData() {
+            const backup = {
+                timestamp: new Date().toISOString(),
+                version: '1.0',
+                data: {
+                    fleetData: JSON.parse(localStorage.getItem("keralaRtcFleetData") || "[]"),
+                    dockEntries: JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]"),
+                    users: JSON.parse(localStorage.getItem("rtcFleetUsers") || "[]"),
+                    activityLog: JSON.parse(localStorage.getItem("keralaRtcActivityLog") || "[]"),
+                    changeRequests: JSON.parse(localStorage.getItem("keralaRtcDockChangeRequests") || "[]")
+                }
+            };
+            
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ksrtc_backup_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addActivityLog("BACKUP_CREATED", "Manual backup created");
+            showToast("Backup created successfully!", "success");
+        }
+        
+        function restoreBackup(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    if (backup.data) {
+                        if (backup.data.fleetData) localStorage.setItem("keralaRtcFleetData", JSON.stringify(backup.data.fleetData));
+                        if (backup.data.dockEntries) localStorage.setItem("keralaRtcDockEntries", JSON.stringify(backup.data.dockEntries));
+                        if (backup.data.users) localStorage.setItem("rtcFleetUsers", JSON.stringify(backup.data.users));
+                        
+                        addActivityLog("BACKUP_RESTORED", "Data restored from backup");
+                        showToast("Data restored successfully! Please refresh the page.", "success");
+                        setTimeout(() => location.reload(), 2000);
+                    }
+                } catch(err) {
+                    showToast("Invalid backup file", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function openRestoreDialog() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = e => restoreBackup(e.target.files[0]);
+            input.click();
+        }
+        
+        // ==================== 7. ADVANCED SEARCH MODAL ====================
+        function openAdvancedSearch() {
+            let modal = document.getElementById('advSearchModal');
+            if (modal) {
+                modal.classList.remove('hide');
+                return;
+            }
+            
+            modal = document.createElement('div');
+            modal.id = 'advSearchModal';
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-card" style="max-width: 700px;">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-search-plus"></i> Advanced Search</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').classList.add('hide')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group"><label>Bus Number</label><input type="text" id="searchBusNo" class="form-control" placeholder="Enter bus number"></div>
+                            <div class="form-group"><label>Registration No</label><input type="text" id="searchRegNo" class="form-control" placeholder="Enter registration number"></div>
+                            <div class="form-group"><label>Depot</label><input type="text" id="searchDepot" class="form-control" placeholder="Enter depot"></div>
+                            <div class="form-group"><label>Workshop</label><input type="text" id="searchWorkshop" class="form-control" placeholder="Enter workshop"></div>
+                            <div class="form-group"><label>Make & Type</label><input type="text" id="searchMakeType" class="form-control" placeholder="Enter make/type"></div>
+                            <div class="form-group"><label>Bus Class</label><input type="text" id="searchBusClass" class="form-control" placeholder="Enter class"></div>
+                            <div class="form-group"><label>From Date</label><input type="date" id="searchDateFrom" class="form-control"></div>
+                            <div class="form-group"><label>To Date</label><input type="date" id="searchDateTo" class="form-control"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="this.closest('.modal').classList.add('hide')">Cancel</button>
+                        <button class="btn btn-primary" onclick="performAdvancedSearch()">Search</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function performAdvancedSearch() {
+            const fleetData = window.fleetData || JSON.parse(localStorage.getItem("keralaRtcFleetData") || "[]");
+            const filters = {
+                busNo: document.getElementById('searchBusNo')?.value.trim().toUpperCase(),
+                regNo: document.getElementById('searchRegNo')?.value.trim().toUpperCase(),
+                depot: document.getElementById('searchDepot')?.value.trim(),
+                workshop: document.getElementById('searchWorkshop')?.value.trim(),
+                makeType: document.getElementById('searchMakeType')?.value.trim(),
+                busClass: document.getElementById('searchBusClass')?.value.trim(),
+                dateFrom: document.getElementById('searchDateFrom')?.value,
+                dateTo: document.getElementById('searchDateTo')?.value
+            };
+            
+            let results = fleetData.filter(bus => {
+                if (filters.busNo && !String(bus.busNo || '').toUpperCase().includes(filters.busNo)) return false;
+                if (filters.regNo && !String(bus.regNo || '').toUpperCase().includes(filters.regNo)) return false;
+                if (filters.depot && bus.depot !== filters.depot) return false;
+                if (filters.workshop && bus.workshop !== filters.workshop) return false;
+                if (filters.makeType && bus.makeType !== filters.makeType) return false;
+                if (filters.busClass && bus.busClass !== filters.busClass) return false;
+                if (filters.dateFrom && bus.registrationDate < filters.dateFrom) return false;
+                if (filters.dateTo && bus.registrationDate > filters.dateTo) return false;
+                return true;
+            });
+            
+            showToast(`Found ${results.length} buses matching your search`, "success");
+            addActivityLog("ADVANCED_SEARCH", `Searched with ${Object.values(filters).filter(v => v).length} criteria`);
+            
+            const modal = document.getElementById('advSearchModal');
+            if (modal) modal.classList.add('hide');
+        }
+        
+        // ==================== 8. SYSTEM HEALTH ====================
+        function updateSystemHealth() {
+            let totalSize = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                totalSize += (key.length + (value ? value.length : 0)) * 2;
+            }
+            const spaceUsedMB = (totalSize / (1024 * 1024)).toFixed(2);
+            const healthStatus = spaceUsedMB > 4.5 ? '⚠️ High storage usage' : '✅ Operational';
+            const healthColor = spaceUsedMB > 4.5 ? '#f59e0b' : '#10b981';
+            
+            document.getElementById('storageUsage').innerHTML = `${spaceUsedMB} MB / 5 MB`;
+            document.getElementById('systemHealthStatus').innerHTML = `<span style="color: ${healthColor};">${healthStatus}</span>`;
+        }
+        
+        // ==================== 9. EXPORT REPORT ====================
+        function exportFullReport() {
+            const report = {
+                generated: new Date().toISOString(),
+                generatedBy: currentUser?.username,
+                summary: {
+                    totalBuses: document.getElementById('totalBuses')?.innerText,
+                    activeBuses: document.getElementById('activeBuses')?.innerText,
+                    dockedBuses: document.getElementById('dockedBuses')?.innerText,
+                    availability: document.getElementById('availabilityPercent')?.innerText,
+                    pendingRequests: document.getElementById('pendingRequestsCount')?.innerText,
+                    pendingApprovals: document.getElementById('pendingApprovalsCount')?.innerText
+                },
+                fleetData: JSON.parse(localStorage.getItem("keralaRtcFleetData") || "[]"),
+                dockEntries: JSON.parse(localStorage.getItem("keralaRtcDockEntries") || "[]")
+            };
+            
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ksrtc_report_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addActivityLog("REPORT_EXPORT", "Full system report exported");
+            showToast("Report exported successfully!", "success");
+        }
+        
+        // ==================== 10. INITIALIZATION ====================
+        function initDashboard() {
+            loadUser();
+            updatePendingActions();
+            updateDepotPerformance();
+            updateFleetHealth();
+            updateRecentActivities();
+            updateSystemHealth();
+            resetSessionTimer();
+            
+            // Refresh every 30 seconds
+            setInterval(() => {
+                updatePendingActions();
+                updateDepotPerformance();
+                updateFleetHealth();
+                updateRecentActivities();
+                updateSystemHealth();
+            }, 30000);
+        }
+        
+        // Expose global functions
+        window.navigateTo = navigateTo;
+        window.backupData = backupData;
+        window.openRestoreDialog = openRestoreDialog;
+        window.openAdvancedSearch = openAdvancedSearch;
+        window.performAdvancedSearch = performAdvancedSearch;
+        window.exportFullReport = exportFullReport;
+        window.showToast = showToast;
+        
+        // Start
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDashboard);
+        } else {
+            initDashboard();
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">
+                <h1><i class="fas fa-chart-line"></i> Enhanced Analytics Dashboard</h1>
+                <p>Advanced Fleet Analytics, Performance Metrics & Business Intelligence</p>
+            </div>
+            <div class="user-area">
+                <span class="login-status" id="loginStatusSpan"><i class="fas fa-user-circle"></i> Loading...</span>
+                <button class="btn btn-outline" onclick="navigateTo('home.html')"><i class="fas fa-home"></i> Home</button>
+                <button class="btn btn-outline" onclick="navigateTo('index.html')"><i class="fas fa-chart-line"></i> Fleet Manager</button>
+                <button class="btn btn-outline" onclick="navigateTo('dockposition.html')"><i class="fas fa-anchor"></i> Dock Position</button>
+                <button class="btn btn-outline" id="darkModeToggle"><i class="fas fa-moon"></i></button>
+                <button class="btn btn-outline" onclick="localStorage.removeItem('rtcCurrentUser'); window.location.href='login.html'"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+        
+        <!-- Navigation Tiles -->
+        <div class="nav-tiles">
+            <div class="nav-tile" onclick="openAdvancedSearch()">
+                <i class="fas fa-search-plus"></i>
+                <h3>Advanced Search</h3>
+                <p>Multi-criteria fleet search</p>
+            </div>
+            <div class="nav-tile" onclick="backupData()">
+                <i class="fas fa-database"></i>
+                <h3>Backup Data</h3>
+                <p>Export all data to JSON</p>
+            </div>
+            <div class="nav-tile" onclick="openRestoreDialog()">
+                <i class="fas fa-upload"></i>
+                <h3>Restore Data</h3>
+                <p>Import from backup file</p>
+            </div>
+            <div class="nav-tile" onclick="exportFullReport()">
+                <i class="fas fa-file-alt"></i>
+                <h3>Export Report</h3>
+                <p>Full system report</p>
+            </div>
+        </div>
+        
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Pending Actions Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Pending Actions</h3>
+                    <span class="badge" id="totalPendingCount" style="background:#e67e22; color:white; padding:4px 10px; border-radius:20px;">0</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="navigateTo('dockposition.html?tab=approvals')">
+                        <div class="stat-value" id="pendingRequestsCount">0</div>
+                        <div class="stat-label">Change Requests</div>
+                    </div>
+                    <div class="stat-card" onclick="navigateTo('dockposition.html?tab=dock')">
+                        <div class="stat-value" id="pendingApprovalsCount">0</div>
+                        <div class="stat-label">Dock Approvals</div>
+                    </div>
+                </div>
+                <div class="progress-bar" style="margin-top: 15px;"><div class="progress-fill" id="pendingProgressFill" style="width: 0%;"></div></div>
+                <div class="stat-label" style="text-align: center; margin-top: 8px;">Pending workload indicator</div>
+            </div>
+            
+            <!-- Fleet Health Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-heartbeat"></i> Fleet Health Dashboard</h3>
+                    <i class="fas fa-chart-line" style="color:#e67e22;"></i>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalBuses">0</div>
+                        <div class="stat-label">Total Buses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeBuses">0</div>
+                        <div class="stat-label">Active Buses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="dockedBuses">0</div>
+                        <div class="stat-label">In Workshop</div>
+                    </div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="availabilityFill" style="width: 0%;"></div></div>
+                <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                    <div class="stat-label">Availability: <strong id="availabilityPercent">0%</strong></div>
+                    <div class="stat-label" id="youngFleet">0-5 Years: 0</div>
+                    <div class="stat-label" id="oldFleet">15+ Years: 0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Depot Performance Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-building"></i> Depot Performance Metrics</h3>
+                    <span class="chart-badge">Last 30 days</span>
+                </div>
+                <div id="depotPerformanceList" class="stats-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+                    <div style="text-align:center; padding:20px;">Loading depot data...</div>
+                </div>
+            </div>
+            
+            <!-- System Health Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-shield-alt"></i> System Health</h3>
+                    <i class="fas fa-check-circle" style="color:#10b981;"></i>
+                </div>
+                <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="storageUsage">0 MB</div>
+                        <div class="stat-label">Storage Used</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="systemHealthStatus">✅ Operational</div>
+                        <div class="stat-label">System Status</div>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn btn-sm btn-outline" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activities Card -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-history"></i> Recent Activities</h3>
+                <button class="btn btn-sm btn-outline" onclick="updateRecentActivities()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Details</th></tr>
+                    </thead>
+                    <tbody id="recentActivitiesBody">
+                        <tr><td colspan="4" style="text-align:center;">Loading...</div></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Dark Mode Toggle
+        const darkToggle = document.getElementById('darkModeToggle');
+        if (darkToggle) {
+            if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+            darkToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            });
+        }
+        
+        // Update current time in header
+        function updateTime() {
+            const now = new Date();
+            const timeSpan = document.getElementById('currentTime');
+            if (timeSpan) {
+                timeSpan.innerHTML = `<i class="fas fa-clock"></i> ${now.toLocaleDateString('en-IN')} ${now.toLocaleTimeString('en-IN', { hour12: false })}`;
+            }
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+/* ==================== HOME PAGE TILE STYLES ==================== */
+
+/* Welcome Section */
+.welcome-section {
+    background: linear-gradient(135deg, #1e5631 0%, #2c6e49 100%);
+    border-radius: 24px;
+    padding: 30px 28px;
+    margin-bottom: 32px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.welcome-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.welcome-section h2 i {
+    font-size: 2rem;
+}
+
+.welcome-section p {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+/* Tile Grid */
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+/* Tile Card */
+.tile {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.tile::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #1e5631;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.tile:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.tile:hover::before {
+    transform: scaleX(1);
+}
+
+.tile.active {
+    border-left: 4px solid #1e5631;
+}
+
+.tile.disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.tile.disabled:hover {
+    transform: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.tile.disabled::before {
+    background: #94a3b8;
+}
+
+/* Tile Icon */
+.tile-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+}
+
+.tile.active .tile-icon {
+    color: #1e5631;
+}
+
+.tile.disabled .tile-icon {
+    color: #94a3b8;
+}
+
+/* Tile Content */
+.tile-content h3 {
+    font-size: 1.3rem;
+    margin: 0 0 8px 0;
+    color: #1e293b;
+}
+
+.tile-content p {
+    font-size: 0.85rem;
+    color: #6b7280;
+    line-height: 1.5;
+    margin: 0;
+}
+
+/* Tile Footer */
+.tile-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.status.active {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status.coming-soon {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.tile-footer i {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.tile.active .tile-footer i {
+    color: #1e5631;
+}
+
+.tile.active:hover .tile-footer i {
+    transform: translateX(5px);
+    transition: transform 0.2s;
+}
+
+/* Recent Activity Section */
+.recent-activity {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 24px;
+}
+
+.recent-activity h3 {
+    font-size: 1.1rem;
+    color: #1e293b;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.recent-activity h3 i {
+    color: #e67e22;
+}
+
+.activity-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-item i {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border-radius: 50%;
+    color: #e67e22;
+    font-size: 0.9rem;
+}
+
+.activity-item .activity-details {
+    flex: 1;
+}
+
+.activity-item .activity-action {
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.85rem;
+}
+
+.activity-item .activity-time {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.activity-item .activity-user {
+    font-size: 0.7rem;
+    color: #e67e22;
+    font-weight: 500;
+}
+
+/* Role Badge in Header */
+.role-badge {
+    background: #e67e22;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .tile-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .welcome-section {
+        padding: 20px;
+    }
+    
+    .welcome-section h2 {
+        font-size: 1.4rem;
+    }
+    
+    .tile-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .tile {
+        padding: 20px;
+    }
+    
+    .tile-icon {
+        font-size: 2.5rem;
+    }
+    
+    .tile-content h3 {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-section h2 {
+        font-size: 1.2rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .tile {
+        padding: 16px;
+    }
+}
